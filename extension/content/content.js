@@ -42,11 +42,8 @@ const MESSAGES = {
   en: {
     copyBusy: "You can copy after the reply finishes",
     copy: "Copy",
-    copyVisible: "Copy visible text",
     copyAsText: "Copy as text",
     copyAsMarkdown: "Copy as Markdown",
-    copyVisibleMarkdown: "Copy visible text as Markdown",
-    copyMenu: "Markdown",
     paste: "Paste",
     copied: "Copied!",
     pasted: "Pasted",
@@ -55,9 +52,8 @@ const MESSAGES = {
     clipboardEmpty: "The clipboard has no text.",
     composerMissing: "The input field was not found. Nothing was changed.",
     insertRejected: "The input field did not accept the paste. Nothing was changed. Use Ctrl+V in the input field. This button does not guarantee selection restore or undo.",
-    pasteUnavailable: "This button is off because the dot input cannot confirm a draft. Click the input and press Ctrl+V. Selection restore and undo are not guaranteed. Nothing was changed.",
     popupTitle: "Dot Copy Paste",
-    popupIntro: "Turns copy and paste buttons on or off and shows the version.",
+    popupIntro: "Turns copy buttons on or off and shows the version.",
     freeStatus: "Free",
     basicHeading: "Basic features",
     purchaseHeading: "Purchase",
@@ -70,13 +66,13 @@ const MESSAGES = {
     guidePrivacy: "Privacy",
     guideTerms: "Terms",
     guideRefund: "Refunds",
-    enabledLabel: "Use copy and paste buttons",
+    enabledLabel: "Use copy buttons",
     languageLabel: "Language",
     languageKo: "Korean",
     languageEn: "English",
     unofficial: "Independently developed extension. Not an official OpenAI product.",
     versionLabel: "Version",
-    domUnverified: "Copy and paste buttons appear only on a ChatGPT dot conversation page.",
+    domUnverified: "Copy buttons appear only on a ChatGPT dot conversation page.",
     trademark: "The public product name and trademark review are not finished. Dot Copy Paste is the working name.",
     exportHeading: "Export conversation",
     exportLimit: "Only messages loaded on screen can be saved. A file is not called the full conversation unless the full thread is confirmed. This is not for sale yet.",
@@ -94,7 +90,7 @@ const MESSAGES = {
     purchaseNone: "No purchase was confirmed for this account.",
     purchaseRefunded: "A refund or payment cancellation removed export access.",
     purchaseUnavailable: "The purchase status could not be checked. The purchase was not cancelled.",
-    purchaseSeller: "The seller is the extension developer, not Google. Copy and paste stay free.",
+    purchaseSeller: "The seller is the extension developer, not Google. Copying stays free.",
     notDotPage: "Export runs only on a ChatGPT dot conversation.",
     exportedLoaded: "Saved the messages loaded on screen. This file is not a confirmed full conversation.",
     exportedFull: "Saved the confirmed full conversation.",
@@ -104,11 +100,8 @@ const MESSAGES = {
   ko: {
     copyBusy: "답변이 끝난 뒤 복사할 수 있습니다",
     copy: "복사",
-    copyVisible: "현재 표시된 내용 복사",
     copyAsText: "텍스트로 복사",
     copyAsMarkdown: "마크다운으로 복사",
-    copyVisibleMarkdown: "현재 표시된 내용을 마크다운으로 복사",
-    copyMenu: "마크다운",
     paste: "붙여넣기",
     copied: "복사됨",
     pasted: "붙여넣음",
@@ -117,9 +110,8 @@ const MESSAGES = {
     clipboardEmpty: "클립보드에 텍스트가 없습니다.",
     composerMissing: "입력창을 찾지 못했습니다. 입력한 내용은 바꾸지 않았습니다.",
     insertRejected: "입력창이 붙여넣기를 받아들이지 않았습니다. 입력한 내용은 바꾸지 않았습니다. 입력창에서 Ctrl+V를 사용해 주세요. 이 버튼은 선택 영역 복원과 실행 취소를 보장하지 않습니다.",
-    pasteUnavailable: "닷 입력창의 초안 반영을 확인할 수 없어 이 버튼은 사용하지 않습니다. 입력창을 누른 뒤 Ctrl+V를 사용해 주세요. 선택 영역 복원과 실행 취소는 보장하지 않습니다. 입력한 내용은 바꾸지 않았습니다.",
     popupTitle: "Dot Copy Paste",
-    popupIntro: "복사·붙여넣기 버튼을 켜거나 끄고, 버전을 확인합니다.",
+    popupIntro: "복사 버튼을 켜거나 끄고, 버전을 확인합니다.",
     freeStatus: "무료",
     basicHeading: "기본 기능",
     purchaseHeading: "구매",
@@ -132,13 +124,13 @@ const MESSAGES = {
     guidePrivacy: "개인정보",
     guideTerms: "약관",
     guideRefund: "환불",
-    enabledLabel: "복사·붙여넣기 버튼 사용",
+    enabledLabel: "복사 버튼 사용",
     languageLabel: "언어",
     languageKo: "한국어",
     languageEn: "영어",
     unofficial: "독립적으로 개발된 확장프로그램입니다. OpenAI의 공식 제품이 아닙니다.",
     versionLabel: "버전",
-    domUnverified: "복사·붙여넣기 버튼은 ChatGPT 닷 대화 화면에만 나타납니다.",
+    domUnverified: "복사 버튼은 ChatGPT 닷 대화 화면에만 나타납니다.",
     trademark: "공개 제품명과 상표 검토는 끝나지 않았습니다. Dot Copy Paste는 작업명입니다.",
     exportHeading: "대화 내보내기",
     exportLimit: "화면에 불러온 메시지만 저장할 수 있습니다. 전체 대화로 확인되기 전에는 전체 내보내기라고 저장하지 않습니다. 이 기능은 아직 판매하지 않습니다.",
@@ -156,7 +148,7 @@ const MESSAGES = {
     purchaseNone: "이 계정에서 확인된 구매가 없습니다.",
     purchaseRefunded: "환불 또는 결제 취소로 내보내기 권한이 없습니다.",
     purchaseUnavailable: "구매 상태를 확인하지 못했습니다. 구매가 취소된 것은 아닙니다.",
-    purchaseSeller: "판매자는 Google이 아니라 이 확장프로그램의 개발자입니다. 복사와 붙여넣기는 무료입니다.",
+    purchaseSeller: "판매자는 Google이 아니라 이 확장프로그램의 개발자입니다. 복사는 무료입니다.",
     notDotPage: "닷 대화 화면에서만 내보낼 수 있습니다.",
     exportedLoaded: "현재 불러온 메시지를 저장했습니다. 전체 대화로 확인된 파일은 아닙니다.",
     exportedFull: "확인된 전체 대화를 저장했습니다.",
@@ -183,7 +175,7 @@ function createTranslator(language) {
 return { MESSAGES, resolveLanguage, translate, createTranslator };
 })();
 
-const { computeAnchorPosition, findCopyAnchor } = (() => {
+const { computeAnchorPosition } = (() => {
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
@@ -198,36 +190,7 @@ function computeAnchorPosition({ anchor, width, height, viewportWidth, viewportH
   return { hidden: false, top, left };
 }
 
-const BLOCK_END = new Set(["PRE", "TABLE", "UL", "OL", "BLOCKQUOTE"]);
-
-function isCopyContent(element) {
-  if (!element || element.nodeType !== 1) return false;
-  if (element.hasAttribute("data-dcp-ui") || element.hasAttribute("data-dcp-exclude")) return false;
-  if (element.getAttribute("data-markdown-copy") === "exclude") return false;
-  if (element.hasAttribute("hidden") || element.getAttribute("aria-hidden") === "true") return false;
-  const style = element.style;
-  if (style && (style.display === "none" || style.visibility === "hidden")) return false;
-  return true;
-}
-
-// The copy control sits after the message body. A list, table, code block, or quote keeps it
-// underneath that block. A paragraph keeps it on the same line so it can wrap when space runs out.
-function findCopyAnchor(body) {
-  if (!body || body.nodeType !== 1) return null;
-  let container = body;
-  let children = [...container.children].filter(isCopyContent);
-  while (children.length === 1 && children[0].tagName === "DIV") {
-    container = children[0];
-    children = [...container.children].filter(isCopyContent);
-  }
-  const last = children.at(-1);
-  if (!last) return { mode: "inline", anchor: container };
-  if (BLOCK_END.has(last.tagName)) return { mode: "below", anchor: last };
-  if (last.tagName === "P") return { mode: "inline", anchor: last };
-  return { mode: "inline", anchor: container };
-}
-
-return { computeAnchorPosition, findCopyAnchor };
+return { computeAnchorPosition };
 })();
 
 const { joinBlocks, PLAIN_FORMAT, extractWithFormat, extractPlainText, hasCopyableText } = (() => {
@@ -1271,7 +1234,8 @@ async function readStorage(storage) {
 return { readEntitlement, entitlementFromServer, readPurchaseStatus, mayExport, statusMessageKey };
 })();
 
-const { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, exportFilename, exportScope, collectMessages, buildConversationExport } = (() => {
+const { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport } = (() => {
+
 
 const COPY = {
   ko: {
@@ -1282,7 +1246,7 @@ const COPY = {
     unfinished: "완료로 확인되지 않은 답변이 있어 전체 대화로 저장하지 않았습니다.",
     title: "제목",
     noTitle: "확인된 제목 없음",
-    date: "내보낸 날짜(UTC)",
+    date: "내보낸 날짜",
     attachment: "첨부파일 원본은 포함하지 않습니다.",
     user: "사용자",
     dot: "닷",
@@ -1299,7 +1263,7 @@ const COPY = {
     unfinished: "A reply is not confirmed finished, so this file is not a full conversation export.",
     title: "Title",
     noTitle: "No confirmed title",
-    date: "Exported date (UTC)",
+    date: "Exported date",
     attachment: "Original attachments are not included.",
     user: "User",
     dot: "Dot",
@@ -1339,7 +1303,16 @@ function sanitizeTitle(title) {
 function formatExportDate(date) {
   const value = date instanceof Date ? date : new Date(date);
   if (Number.isNaN(value.getTime())) return "";
-  return value.toISOString().slice(0, 10);
+  const two = (number) => String(number).padStart(2, "0");
+  return `${value.getFullYear()}-${two(value.getMonth() + 1)}-${two(value.getDate())}`;
+}
+
+// A machine timestamp is shown in the reader's own time zone; any other label is kept as the page wrote it.
+function formatMessageTime(time, language, timeZone) {
+  if (!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(time)) return time;
+  const value = new Date(time);
+  if (Number.isNaN(value.getTime())) return time;
+  return new Intl.DateTimeFormat(language === "ko" ? "ko-KR" : "en-US", { dateStyle: "long", timeStyle: "short", timeZone }).format(value);
 }
 
 function exportFilename(title, exportedAt, format) {
@@ -1401,7 +1374,7 @@ function buildConversationExport({ messages, title, exportedAt, language, format
     lines.push(format === "markdown" ? `## ${index + 1}. ${author}` : `${index + 1}. ${author}`);
     if (message.state === "generating") lines.push(copy.generating);
     else if (message.state !== "complete") lines.push(copy.unknownState);
-    if (message.time) lines.push(`${copy.time}: ${message.time}`);
+    if (message.time) lines.push(`${copy.time}: ${formatMessageTime(message.time, language)}`);
     lines.push("");
     lines.push(format === "markdown" ? message.markdown : message.text);
     lines.push("");
@@ -1418,10 +1391,12 @@ function hasAttachment(node) {
   return Boolean(node.querySelector("img, video, audio, a[download]"));
 }
 
-return { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, exportFilename, exportScope, collectMessages, buildConversationExport };
+return { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport };
 })();
 
 const { handleExportRequest, saveTextFile } = (() => {
+
+
 
 async function handleExportRequest({
   doc,
@@ -1475,6 +1450,12 @@ return { handleExportRequest, saveTextFile };
 })();
 
 const { createController } = (() => {
+
+
+
+
+
+
 
 function relevantElement(node) {
   const element = node?.nodeType === 1 ? node : node?.parentElement;
@@ -1533,6 +1514,7 @@ function createController({
   let waitingForRoot = false;
   let stopped = true;
   let scanCount = 0;
+  let fallbackLogged = false;
   let queued = false;
   let queue = [];
   let halted = false;
@@ -1652,23 +1634,46 @@ function createController({
     wrap.style.left = `${position.left}px`;
   }
 
-  // After the message body, in normal flow. A paragraph shares its last line; a block ending sits underneath.
+  // Takes the size of the page's own action buttons (reply, reaction) so the icons line up with them.
+  function matchActionButtonSize(ui, actions) {
+    if (ui.sized) return;
+    const reference = [...actions.querySelectorAll("button")].find((button) => !button.closest("[data-dcp-ui]") && button.offsetWidth > 0);
+    if (!reference) return;
+    ui.sized = true;
+    for (const button of Object.values(ui.buttons)) {
+      button.style.width = `${reference.offsetWidth}px`;
+      button.style.height = `${reference.offsetHeight}px`;
+    }
+  }
+
+  // Outside the bubble, in the message's action row next to reply and reaction: after them for Dot,
+  // before them for the user. Without that row, the icons fall back to the last line inside the bubble.
   function placeCopySlot(ui, message) {
-    const body = adapter.getBodyElement(message);
-    if (!body) return;
-    const target = findCopyAnchor(body);
-    if (!target?.anchor) return;
     const { wrap } = ui;
-    wrap.dataset.dcpPlacement = target.mode;
-    if (target.mode === "below") {
-      const placed = wrap.parentElement === target.anchor.parentElement && target.anchor.nextElementSibling === wrap;
-      if (placed) return;
-      target.anchor.insertAdjacentElement("afterend", wrap);
-      uiWrites += 1;
+    const actions = typeof adapter.getActionsElement === "function" ? adapter.getActionsElement(message) : null;
+    if (actions) {
+      if (wrap.dataset.dcpMode !== "actions") wrap.dataset.dcpMode = "actions";
+      const user = wrap.dataset.dcpAuthor === "user";
+      const inPlace = wrap.parentElement === actions && (user ? actions.firstElementChild : actions.lastElementChild) === wrap;
+      if (!inPlace) {
+        if (user) actions.prepend(wrap);
+        else actions.append(wrap);
+        uiWrites += 1;
+      }
+      matchActionButtonSize(ui, actions);
       return;
     }
-    if (wrap.parentElement === target.anchor && target.anchor.lastElementChild === wrap) return;
-    target.anchor.append(wrap);
+    const body = adapter.getBodyElement(message);
+    if (!body) return;
+    if (wrap.dataset.dcpMode !== "inline") {
+      wrap.dataset.dcpMode = "inline";
+      if (!fallbackLogged) {
+        fallbackLogged = true;
+        console.warn("[Dot Copy Paste]", "fallback", { reason: "message-actions-missing", placement: "inside-bubble", messageId: clip(message.getAttribute?.("data-message-id") || "", 64) || null });
+      }
+    }
+    if (wrap.parentElement === body && body.lastElementChild === wrap) return;
+    body.append(wrap);
     uiWrites += 1;
   }
 
@@ -1693,58 +1698,44 @@ function createController({
     });
   }
 
-  function copyLabels(state) {
-    if (state === "generating") {
-      return { text: t("copyBusy"), markdown: t("copyBusy") };
-    }
-    if (state !== "complete") {
-      return { text: t("copyVisible"), markdown: t("copyVisibleMarkdown") };
-    }
-    return { text: t("copy"), markdown: t("copyAsMarkdown") };
+  const COPY_FORMATS = [
+    { format: "text", icon: "copy", label: "copyAsText" },
+    { format: "markdown", icon: "copy-md", label: "copyAsMarkdown" }
+  ];
+  const RESULT_ICON_MS = 1500;
+
+  function showIcon(button, name) {
+    if (button.dataset.dcpIcon === name) return;
+    button.dataset.dcpIcon = name;
+    button.replaceChildren(createIcon(doc, name));
   }
 
   function applyCopyLabel(ui, state) {
     const busy = state === "generating";
-    const labels = copyLabels(state);
-    const failed = ui.buttons.text.dataset.dcpResult === "error" || ui.buttons.markdown.dataset.dcpResult === "error";
-    ui.buttons.text.disabled = busy;
-    ui.buttons.text.textContent = labels.text;
-    ui.buttons.text.setAttribute("aria-label", labels.text);
-    ui.buttons.text.title = !busy && failed ? t("copyFailed") : labels.text;
-    ui.menuButton.disabled = busy;
-    ui.menuButton.setAttribute("aria-label", labels.markdown);
-    ui.menuButton.title = !busy && failed ? t("copyFailed") : labels.markdown;
-    ui.buttons.markdown.disabled = busy;
-    ui.buttons.markdown.textContent = labels.markdown;
-    ui.buttons.markdown.setAttribute("aria-label", labels.markdown);
-    ui.buttons.markdown.title = labels.markdown;
+    for (const { format, label } of COPY_FORMATS) {
+      const button = ui.buttons[format];
+      const text = busy ? t("copyBusy") : t(label);
+      button.disabled = busy;
+      button.setAttribute("aria-label", text);
+      // While the warning icon shows, its tooltip carries the failure message.
+      button.title = !busy && button.dataset.dcpResult === "error" ? t("copyFailed") : text;
+    }
   }
 
-  function closeMenu(ui, returnFocus) {
-    if (!ui || ui.menu.hidden) return;
-    ui.menu.hidden = true;
-    ui.menuButton.setAttribute("aria-expanded", "false");
-    if (returnFocus) ui.menuButton.focus();
-  }
-
-  function openMenu(ui) {
-    if (ui.menuButton.disabled) return;
-    ui.menu.hidden = false;
-    ui.menuButton.setAttribute("aria-expanded", "true");
-    ui.buttons.markdown.focus();
-  }
-
-  function flashResult(ui, ok) {
-    const button = ui.buttons.text;
+  // After a copy the pressed icon shows a check or a warning for a moment, then the copy icon again.
+  function flashResult(ui, format, ok) {
+    const button = ui.buttons[format];
+    const icon = COPY_FORMATS.find((entry) => entry.format === format).icon;
     if (button._timer) view.clearTimeout(button._timer);
+    showIcon(button, ok ? "check" : "warning");
     button.dataset.dcpResult = ok ? "success" : "error";
     applyCopyLabel(ui, adapter.getGenerationState(ui.message));
     button._timer = view.setTimeout(() => {
       button._timer = null;
+      showIcon(button, icon);
       delete button.dataset.dcpResult;
-      delete ui.buttons.markdown.dataset.dcpResult;
-      if (button.isConnected) applyCopyLabel(ui, adapter.getGenerationState(ui.message));
-    }, ok ? 2000 : 10000);
+      applyCopyLabel(ui, adapter.getGenerationState(ui.message));
+    }, ok ? RESULT_ICON_MS : RESULT_ICON_MS * 2);
   }
 
   async function onCopy(message, ui, format) {
@@ -1752,71 +1743,39 @@ function createController({
     if (state === "generating") return;
     const body = adapter.getBodyElement(message);
     const text = body ? (format === "markdown" ? extractMarkdown(body) : extractPlainText(body)) : "";
-    closeMenu(ui, false);
     const result = text ? await writePlainText(text, clipboard, doc) : { ok: false };
+    flashResult(ui, format, result.ok);
     setStatus(ui.status, result.ok ? t("copied") : t("copyFailed"), result.ok ? "success" : "error");
-    flashResult(ui, result.ok);
   }
 
   function createCopyUi(message) {
-    const wrap = doc.createElement("span");
+    const wrap = doc.createElement("div");
     wrap.setAttribute("data-dcp-ui", "");
     wrap.className = "dcp-copy-slot";
-    const textButton = doc.createElement("button");
-    textButton.type = "button";
-    textButton.className = "dcp-btn";
-    textButton.setAttribute("data-dcp-copy", "text");
-    const menuButton = doc.createElement("button");
-    menuButton.type = "button";
-    menuButton.className = "dcp-menu-btn";
-    menuButton.textContent = "MD";
-    menuButton.setAttribute("aria-haspopup", "menu");
-    menuButton.setAttribute("aria-expanded", "false");
-    const menu = doc.createElement("span");
-    menu.className = "dcp-menu";
-    menu.setAttribute("role", "menu");
-    menu.hidden = true;
-    const markdownButton = doc.createElement("button");
-    markdownButton.type = "button";
-    markdownButton.className = "dcp-btn";
-    markdownButton.setAttribute("role", "menuitem");
-    markdownButton.setAttribute("data-dcp-copy", "markdown");
-    menu.append(markdownButton);
+    const buttons = {};
+    for (const { format, icon } of COPY_FORMATS) {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "dcp-icon-btn";
+      button.setAttribute("data-dcp-copy", format);
+      showIcon(button, icon);
+      buttons[format] = button;
+      wrap.append(button);
+    }
     const status = doc.createElement("span");
     status.setAttribute("data-dcp-ui", "");
     status.className = "dcp-status";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
-    wrap.append(textButton, menuButton, menu, status);
-    const buttons = { text: textButton, markdown: markdownButton };
-    const ui = { message, wrap, buttons, menuButton, menu, status };
-    textButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      onCopy(message, ui, "text");
-    });
-    menuButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (menu.hidden) openMenu(ui);
-      else closeMenu(ui, false);
-    });
-    menuButton.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown") return;
-      event.preventDefault();
-      openMenu(ui);
-    });
-    markdownButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      onCopy(message, ui, "markdown");
-    });
-    markdownButton.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      closeMenu(ui, true);
-    });
+    wrap.append(status);
+    const ui = { message, wrap, buttons, status, sized: false };
+    for (const { format } of COPY_FORMATS) {
+      buttons[format].addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onCopy(message, ui, format);
+      });
+    }
     return ui;
   }
 
@@ -1844,12 +1803,8 @@ function createController({
 
   async function onPaste(status) {
     const composer = adapter.getComposer(doc);
-    if (!composer || (composer.kind !== "textarea" && composer.kind !== "contenteditable") || !composer.element?.isConnected) {
+    if (composer?.kind !== "textarea" || !composer.element?.isConnected) {
       setStatus(status, t("composerMissing"), "error");
-      return;
-    }
-    if (composer.kind !== "textarea") {
-      showPasteUnavailable(status);
       return;
     }
     const reading = await readPlainText(clipboard, doc);
@@ -1875,12 +1830,6 @@ function createController({
     setStatus(status, t("pasted"), "success");
   }
 
-  function showPasteUnavailable(status) {
-    status.textContent = t("pasteUnavailable");
-    status.dataset.dcpState = "error";
-    if (status._timer) view.clearTimeout(status._timer);
-  }
-
   function restoreComposer(current, beforeValue, caret) {
     if (!current.element?.isConnected) return;
     if (current.kind === "textarea") {
@@ -1904,9 +1853,10 @@ function createController({
     selection.addRange(range);
   }
 
+  // The dot composer is contenteditable and cannot confirm a draft, so it gets no paste button at all.
   function syncPasteButton() {
     const composer = adapter.getComposer(doc);
-    if (!composer || (composer.kind !== "textarea" && composer.kind !== "contenteditable") || !composer.element?.isConnected) {
+    if (composer?.kind !== "textarea" || !composer.element?.isConnected) {
       if (pasteUi) {
         pasteUi.wrap.remove();
         pasteUi = null;
@@ -1936,13 +1886,8 @@ function createController({
       });
       pasteUi = { wrap, button, status };
     }
-    const confirmed = composer.kind === "textarea";
-    pasteUi.button.disabled = !confirmed;
     pasteUi.button.textContent = t("paste");
-    const label = confirmed ? t("paste") : t("pasteUnavailable");
-    pasteUi.button.setAttribute("aria-label", label);
-    pasteUi.button.title = label;
-    if (!confirmed) showPasteUnavailable(pasteUi.status);
+    pasteUi.button.setAttribute("aria-label", t("paste"));
   }
 
   // A failure on one node skips only that node; see reportFailure for when observing stops.
@@ -2067,11 +2012,6 @@ function createController({
     if (root) queueRefresh([root]);
     guard("paste-button", null, () => syncPasteButton());
     connectObservers();
-    on(doc, "click", (event) => {
-      for (const ui of copyUi.values()) {
-        if (!ui.wrap.contains(event.target)) closeMenu(ui, false);
-      }
-    }, true);
     on(doc, "selectionchange", rememberCaret, true);
     on(doc, "keyup", rememberCaret, true);
     on(doc, "mouseup", rememberCaret, true);
@@ -2119,6 +2059,10 @@ return { createController };
 })();
 
 const { startApp } = (() => {
+
+
+
+
 
 // When a page is still waiting for the Dot landmarks, a line is logged at each of these times.
 const STILL_WAITING_MS = [3000, 10000, 30000];
@@ -2302,7 +2246,7 @@ startApp({
   chrome,
   window,
   document,
-  build: "0385eb801f52"
+  build: "bfaf3a008e7e"
 }).catch((error) => {
   const name = error && typeof error.name === "string" ? error.name : "Error";
   console.error("[Dot Copy Paste]", name);

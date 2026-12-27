@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Copy controls are two small icons next to reply and reaction, outside the message bubble. They appear on hover or keyboard focus and show a check after a copy.
+- The dot composer no longer gets a paste button, because it could not insert text there.
+- Exported message times and the file date use the reader's own time zone.
+
 ## 0.2.7
 
 - A Sandbox purchase is stored separately and does not become a live entitlement. Logout removes only that browser session, sessions expire after 30 days, and restore requests are rate limited.

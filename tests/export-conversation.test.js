@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handleExportRequest } from "../extension/src/export-action.js";
-import { buildConversationExport, collectMessages, exportFilename, exportScope, sanitizeTitle } from "../extension/src/export-conversation.js";
+import { buildConversationExport, collectMessages, exportFilename,
+  formatMessageTime, exportScope, sanitizeTitle } from "../extension/src/export-conversation.js";
 import { liveAdapter } from "../extension/src/live-adapter.js";
 import { SALE } from "../extension/src/sale.js";
 import { startApp } from "../extension/src/bootstrap.js";
 import { loadDom } from "./helpers/dom.js";
 
-const exportedAt = new Date("2026-11-11T15:04:00Z");
+const exportedAt = new Date(2026, 10, 11, 9, 0);
 
 function article({ author = "user", state = "complete", time = "", html = "<p>안녕</p>", attachment = "" }) {
   return `<article>
@@ -64,7 +65,7 @@ test("loaded Korean, English, code, table, and long threads keep order and do no
   assert.equal(markdown.text.includes("1. 사용자"), true);
   assert.equal(markdown.text.includes("2. 닷"), true);
   assert.equal(markdown.text.includes("시간: 10:00"), true);
-  assert.equal(markdown.text.includes("시간: 2026-11-01T00:00:00Z"), true);
+  assert.equal(markdown.text.includes(`시간: ${formatMessageTime("2026-11-01T00:00:00Z", "ko")}`), true);
   assert.equal(markdown.text.includes("이 답변의 완료 여부는 확인되지 않았습니다."), true);
   assert.equal(markdown.text.includes("아직 완료되지 않은 답변입니다."), true);
   assert.equal(markdown.text.includes("- 하나"), true);
@@ -194,4 +195,12 @@ test("a content-script export message cannot grant access by itself", async () =
   });
   assert.equal(response.ok, false);
   assert.equal(response.code, "sale-closed");
+});
+
+test("times and file dates use the reader's own time zone", () => {
+  assert.equal(formatMessageTime("2026-10-23T00:35:57.270307Z", "ko", "Asia/Seoul"), "2026년 10월 23일 오전 9:35");
+  assert.match(formatMessageTime("2026-10-23T00:35:57Z", "en", "America/New_York"), /October 22, 2026.*8:35/);
+  assert.equal(formatMessageTime("10:00", "ko"), "10:00");
+  const early = new Date(2026, 11, 28, 1, 0);
+  assert.equal(exportFilename("닷", early, "txt"), "닷-2026-12-28.txt");
 });

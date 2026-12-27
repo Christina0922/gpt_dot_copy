@@ -84,21 +84,20 @@ const labels = (slot) => [...slot.querySelectorAll("[data-dcp-copy]")].map((butt
 
 test("page buttons follow the browser language and a later explicit choice", async () => {
   const doc = await pageWith(undefined);
-  const complete = [[MESSAGES.ko.copy, MESSAGES.ko.copy], [MESSAGES.ko.copyAsMarkdown, MESSAGES.ko.copyAsMarkdown]];
-  const unknown = [[MESSAGES.ko.copyVisible, MESSAGES.ko.copyVisible], [MESSAGES.ko.copyVisibleMarkdown, MESSAGES.ko.copyVisibleMarkdown]];
-  assert.deepEqual(labels(doc.querySelector("[data-fixture-id='m1'] .dcp-copy-slot")), complete);
-  assert.deepEqual(labels(doc.querySelector("[data-fixture-id='m5'] .dcp-copy-slot")), unknown);
+  const expected = [[MESSAGES.ko.copyAsText, MESSAGES.ko.copyAsText], [MESSAGES.ko.copyAsMarkdown, MESSAGES.ko.copyAsMarkdown]];
+  assert.deepEqual(labels(doc.querySelector("[data-fixture-id='m1'] .dcp-copy-slot")), expected);
+  assert.deepEqual(labels(doc.querySelector("[data-fixture-id='m5'] .dcp-copy-slot")), expected);
   assert.equal(doc.querySelector("[data-dcp-paste]").textContent, MESSAGES.ko.paste);
   doc.querySelector("[data-dcp-paste]").click();
   await flush();
   assert.equal(doc.querySelector("[data-dcp-paste]").parentElement.querySelector(".dcp-status").textContent, MESSAGES.ko.clipboardEmpty);
 
   const englishBrowser = await pageWith(undefined, "ja");
-  assert.equal(englishBrowser.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").textContent, MESSAGES.en.copy);
+  assert.equal(englishBrowser.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").title, MESSAGES.en.copyAsText);
 
   const chosenEnglish = await pageWith({ language: "en", languageChosen: true }, "ko-KR");
-  assert.equal(chosenEnglish.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").textContent, MESSAGES.en.copy);
-  assert.equal(chosenEnglish.querySelector("[data-fixture-id='m5'] [data-dcp-copy='text']").textContent, MESSAGES.en.copyVisible);
+  assert.equal(chosenEnglish.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").title, MESSAGES.en.copyAsText);
+  assert.equal(chosenEnglish.querySelector("[data-fixture-id='m5'] [data-dcp-copy='text']").title, MESSAGES.en.copyAsText);
 });
 
 test("picking a language in the popup saves it as a deliberate choice", async () => {
@@ -133,11 +132,11 @@ test("a saved language change updates buttons already on the page", async () => 
   console.info = () => {};
   try {
     await startApp({ chrome, window: dom.window, document: doc, adapter: createFixtureAdapter(doc), clipboard: createClipboard() });
-    assert.equal(doc.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").textContent, MESSAGES.en.copy);
+    assert.equal(doc.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").title, MESSAGES.en.copyAsText);
     stored = { enabled: true, language: "ko", languageChosen: true };
     listener({ settings: { newValue: stored } }, "local");
     await flush();
-    assert.equal(doc.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").textContent, MESSAGES.ko.copy);
+    assert.equal(doc.querySelector("[data-fixture-id='m1'] [data-dcp-copy='text']").title, MESSAGES.ko.copyAsText);
     assert.equal(doc.querySelectorAll("[data-fixture-id='m1'] [data-dcp-copy='text']").length, 1);
   } finally {
     Object.assign(console, originals);

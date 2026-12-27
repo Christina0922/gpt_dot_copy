@@ -3,7 +3,7 @@
 Status: local draft for an update to the existing item. Not submitted.  
 Existing item: https://chromewebstore.google.com/detail/dot-copy-paste/ndpennnmcicncopijfkmplbmkndkcdej  
 Published version seen on October 23, 2026: 0.1.0  
-This package: 0.2.7
+This package: 0.3.0
 
 Dot Copy Paste is an independent extension. It is not affiliated with, endorsed by, or sponsored by OpenAI.
 
@@ -15,11 +15,11 @@ Dot Copy Paste adds copy controls to ChatGPT dot conversations in Chrome.
 - Copy the same message as Markdown from a small MD menu. Headings, lists, links, quotes, code blocks, and tables are kept when the page provides them.
 - The control sits at the end of the message and wraps instead of covering the text.
 - Labels are Korean or English. The extension follows the browser language until you choose one in the popup.
-- Copy and paste guidance are free.
+- Copying is free.
 - Exporting messages loaded in the open dot conversation is a separate one-time feature at KRW 4,900. There is no monthly subscription and no automatic renewal. Later features are not included.
 - The seller is the extension developer, not Google.
 - This version does not sell export. The button says the sale is in preparation and does not open a payment page. A full conversation export is not confirmed, so it is not offered as one.
-- The paste button does not change the dot composer. Click the input and press Ctrl+V. The extension does not send messages.
+- No button is added to the dot composer. The extension does not send messages.
 
 Copied message text stays in the browser only long enough to place it on the clipboard. The extension does not send it to a server or keep a clipboard history. It does not request permission to read the clipboard.
 

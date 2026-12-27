@@ -49,7 +49,7 @@ test("buttons appear after Dot landmarks are added", async () => {
   doc.querySelector("[data-role='messages-scroll']").append(article);
   await flush();
   assert.equal(doc.querySelectorAll("[data-dcp-copy='text']").length, 1);
-  assert.equal(doc.querySelectorAll("[data-dcp-paste]").length, 1);
+  assert.equal(doc.querySelectorAll("[data-dcp-paste]").length, 0);
 });
 
 test("a normal ChatGPT path does not gain buttons when a composer appears", async () => {

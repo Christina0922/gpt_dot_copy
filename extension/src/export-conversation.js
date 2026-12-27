@@ -10,7 +10,7 @@ const COPY = {
     unfinished: "완료로 확인되지 않은 답변이 있어 전체 대화로 저장하지 않았습니다.",
     title: "제목",
     noTitle: "확인된 제목 없음",
-    date: "내보낸 날짜(UTC)",
+    date: "내보낸 날짜",
     attachment: "첨부파일 원본은 포함하지 않습니다.",
     user: "사용자",
     dot: "닷",
@@ -27,7 +27,7 @@ const COPY = {
     unfinished: "A reply is not confirmed finished, so this file is not a full conversation export.",
     title: "Title",
     noTitle: "No confirmed title",
-    date: "Exported date (UTC)",
+    date: "Exported date",
     attachment: "Original attachments are not included.",
     user: "User",
     dot: "Dot",
@@ -67,7 +67,16 @@ export function sanitizeTitle(title) {
 export function formatExportDate(date) {
   const value = date instanceof Date ? date : new Date(date);
   if (Number.isNaN(value.getTime())) return "";
-  return value.toISOString().slice(0, 10);
+  const two = (number) => String(number).padStart(2, "0");
+  return `${value.getFullYear()}-${two(value.getMonth() + 1)}-${two(value.getDate())}`;
+}
+
+// A machine timestamp is shown in the reader's own time zone; any other label is kept as the page wrote it.
+export function formatMessageTime(time, language, timeZone) {
+  if (!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/.test(time)) return time;
+  const value = new Date(time);
+  if (Number.isNaN(value.getTime())) return time;
+  return new Intl.DateTimeFormat(language === "ko" ? "ko-KR" : "en-US", { dateStyle: "long", timeStyle: "short", timeZone }).format(value);
 }
 
 export function exportFilename(title, exportedAt, format) {
@@ -129,7 +138,7 @@ export function buildConversationExport({ messages, title, exportedAt, language,
     lines.push(format === "markdown" ? `## ${index + 1}. ${author}` : `${index + 1}. ${author}`);
     if (message.state === "generating") lines.push(copy.generating);
     else if (message.state !== "complete") lines.push(copy.unknownState);
-    if (message.time) lines.push(`${copy.time}: ${message.time}`);
+    if (message.time) lines.push(`${copy.time}: ${formatMessageTime(message.time, language)}`);
     lines.push("");
     lines.push(format === "markdown" ? message.markdown : message.text);
     lines.push("");
