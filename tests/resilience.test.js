@@ -18,10 +18,10 @@ function dotPage(count) {
 
 function captureErrors(t) {
   const logged = [];
-  const originals = { error: console.error, warn: console.warn };
+  const originals = { error: console.error, info: console.info };
   console.error = (...args) => logged.push(args);
   // These pages have no action row, so the one-time "fallback" line is expected and checked elsewhere.
-  console.warn = (...args) => {
+  console.info = (...args) => {
     if (args[1] !== "fallback") logged.push(args);
   };
   t.after(() => Object.assign(console, originals));

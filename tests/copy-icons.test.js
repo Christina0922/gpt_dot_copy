@@ -135,10 +135,10 @@ function mountDot(t, edit = (doc) => doc, clipboard = createClipboard()) {
   doc.hasFocus = () => true;
   edit(doc, dom);
   const warnings = [];
-  const original = console.warn;
-  console.warn = (...args) => warnings.push(args);
+  const original = console.info;
+  console.info = (...args) => warnings.push(args);
   t.after(() => {
-    console.warn = original;
+    console.info = original;
   });
   createController({ adapter: liveAdapter, document: doc, window: dom.window, clipboard, getLanguage: () => "en" }).start();
   return { dom, doc, clipboard, warnings };

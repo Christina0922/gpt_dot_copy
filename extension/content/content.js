@@ -1549,7 +1549,7 @@ function createController({
 
   // Every stop, pause, and resume of observing prints exactly one line.
   function logLifecycle(event, detail) {
-    console.warn("[Dot Copy Paste]", event, detail);
+    console.info("[Dot Copy Paste]", event, detail);
   }
 
   function reportFailure(stage, error, node) {
@@ -1669,7 +1669,7 @@ function createController({
       wrap.dataset.dcpMode = "inline";
       if (!fallbackLogged) {
         fallbackLogged = true;
-        console.warn("[Dot Copy Paste]", "fallback", { reason: "message-actions-missing", placement: "inside-bubble", messageId: clip(message.getAttribute?.("data-message-id") || "", 64) || null });
+        console.info("[Dot Copy Paste]", "fallback", { reason: "message-actions-missing", placement: "inside-bubble", messageId: clip(message.getAttribute?.("data-message-id") || "", 64) || null });
       }
     }
     if (wrap.parentElement === body && body.lastElementChild === wrap) return;
@@ -2082,7 +2082,7 @@ function startApp({
   const version = chrome.runtime?.getManifest?.()?.version || "unknown";
 
   function log(event, detail) {
-    console.warn("[Dot Copy Paste]", event, { version, build, ...detail });
+    console.info("[Dot Copy Paste]", event, { version, build, ...detail });
   }
 
   function startController() {
@@ -2246,7 +2246,7 @@ startApp({
   chrome,
   window,
   document,
-  build: "bfaf3a008e7e"
+  build: "69f6e639e557"
 }).catch((error) => {
   const name = error && typeof error.name === "string" ? error.name : "Error";
   console.error("[Dot Copy Paste]", name);

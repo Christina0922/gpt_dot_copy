@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Ordinary status notes are no longer logged as warnings, so Chrome does not list them as extension errors.
+
 ## 0.3.0
 
 - Copy controls are two small icons next to reply and reaction, outside the message bubble. They appear on hover or keyboard focus and show a check after a copy.

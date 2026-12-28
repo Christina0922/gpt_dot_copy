@@ -23,9 +23,9 @@ function mountDot(wrap = (html) => html) {
 
 function captureLogs(t) {
   const logged = [];
-  const originals = { error: console.error, warn: console.warn };
+  const originals = { error: console.error, info: console.info };
   console.error = (...args) => logged.push(["error", ...args]);
-  console.warn = (...args) => logged.push(["warn", ...args]);
+  console.info = (...args) => logged.push(["info", ...args]);
   t.after(() => Object.assign(console, originals));
   return logged;
 }
@@ -124,7 +124,7 @@ test("watching resumes when the page swaps the message list root for a new one",
   await streamRow(doc, tick, 1);
   assert.deepEqual(rowsWithoutButton(doc), []);
   const events = logged.filter((entry) => entry[1] === "[Dot Copy Paste]").map((entry) => [entry[0], entry[2], entry[3]?.reason]);
-  assert.deepEqual(events, [["warn", "paused", "message-list-removed"], ["warn", "resumed", "message-list-found"]]);
+  assert.deepEqual(events, [["info", "paused", "message-list-removed"], ["info", "resumed", "message-list-found"]]);
 });
 
 test("watching resumes when an ancestor of the message list is replaced", async (t) => {
@@ -140,7 +140,7 @@ test("watching resumes when an ancestor of the message list is replaced", async 
   await streamRow(doc, tick, 1);
   assert.deepEqual(rowsWithoutButton(doc), []);
   const events = logged.filter((entry) => entry[1] === "[Dot Copy Paste]").map((entry) => [entry[0], entry[2], entry[3]?.reason]);
-  assert.deepEqual(events, [["warn", "paused", "message-list-removed"], ["warn", "resumed", "message-list-found"]]);
+  assert.deepEqual(events, [["info", "paused", "message-list-removed"], ["info", "resumed", "message-list-found"]]);
 });
 
 test("buttons still attach when animation frames do not run, as in a background tab", async (t) => {

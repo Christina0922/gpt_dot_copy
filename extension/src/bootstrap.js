@@ -22,7 +22,7 @@ export function startApp({
   const version = chrome.runtime?.getManifest?.()?.version || "unknown";
 
   function log(event, detail) {
-    console.warn("[Dot Copy Paste]", event, { version, build, ...detail });
+    console.info("[Dot Copy Paste]", event, { version, build, ...detail });
   }
 
   function startController() {

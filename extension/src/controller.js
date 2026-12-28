@@ -98,7 +98,7 @@ export function createController({
 
   // Every stop, pause, and resume of observing prints exactly one line.
   function logLifecycle(event, detail) {
-    console.warn("[Dot Copy Paste]", event, detail);
+    console.info("[Dot Copy Paste]", event, detail);
   }
 
   function reportFailure(stage, error, node) {
@@ -218,7 +218,7 @@ export function createController({
       wrap.dataset.dcpMode = "inline";
       if (!fallbackLogged) {
         fallbackLogged = true;
-        console.warn("[Dot Copy Paste]", "fallback", { reason: "message-actions-missing", placement: "inside-bubble", messageId: clip(message.getAttribute?.("data-message-id") || "", 64) || null });
+        console.info("[Dot Copy Paste]", "fallback", { reason: "message-actions-missing", placement: "inside-bubble", messageId: clip(message.getAttribute?.("data-message-id") || "", 64) || null });
       }
     }
     if (wrap.parentElement === body && body.lastElementChild === wrap) return;
