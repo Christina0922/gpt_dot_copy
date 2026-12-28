@@ -1,42 +1,37 @@
-# Chrome 웹스토어 소개 초안 (한국어)
+# Chrome 웹스토어 소개 (한국어)
 
-상태: 기존 항목의 업데이트용 로컬 초안. 제출하지 않았습니다.  
-기존 항목: https://chromewebstore.google.com/detail/dot-copy-paste/ndpennnmcicncopijfkmplbmkndkcdej  
-2026-10-23에 확인한 게시 버전: 0.1.0  
-이 패키지: 0.3.1
+이 패키지: 0.4.0
 
-이 확장프로그램은 OpenAI의 공식 제품이 아니며, OpenAI의 제휴·후원·보증을 받지 않습니다.
+ChatGPT 닷과 나눈 대화를 복사하고, 통째로 저장하세요.
 
-## 개요
+■ 무료
+• 메시지 옆 아이콘을 누르면 글자 그대로 복사합니다.
+• 마크다운으로도 복사할 수 있습니다. 제목, 목록, 링크, 표, 코드 모양이 유지됩니다.
+• 아이콘은 메시지에 마우스를 올렸을 때만 보입니다.
 
-Dot Copy Paste는 Chrome의 ChatGPT 닷 대화에 복사 기능을 더합니다.
+■ Pro (한 번 결제 4,900원)
+• 대화 맨 위까지 자동으로 올라가며 메시지를 모아 TXT나 마크다운 파일 하나로 저장합니다.
+• 메시지마다 누가 언제 썼는지 함께 적습니다.
+• 월 구독과 자동 갱신이 없습니다. 구매 후 14일 안에는 이유와 상관없이 환불됩니다.
+• 사진과 첨부파일은 저장하지 않고, 있던 자리만 표시합니다.
 
-- 메시지를 일반 텍스트로 복사합니다.
-- 같은 메시지의 마크다운 복사는 작은 MD 메뉴에서 고릅니다. 페이지에 있는 제목, 목록, 링크, 인용, 코드 블록, 표를 보존합니다.
-- 버튼은 메시지 끝에 두고, 글씨를 가리지 않게 다음 줄로 넘어갑니다.
-- 표시 언어는 브라우저 언어를 따르며, 팝업에서 한국어 또는 영어를 고르면 그 선택이 우선합니다.
-- 복사는 무료입니다.
-- 열려 있는 닷 대화에서 불러온 메시지를 내보내는 기능은 일회성 4,900원으로 따로 두었습니다. 월 구독과 자동 갱신은 없고, 이후 기능이 모두 포함되지는 않습니다.
-- 판매자는 Google이 아니라 개발자입니다.
-- 이 버전은 내보내기를 판매하지 않습니다. 구매 버튼은 ‘판매 준비 중’이며 결제 페이지로 이동하지 않습니다. 전체 대화 내보내기는 확인되지 않아 전체 내보내기로 제공하지 않습니다.
-- 입력창에는 버튼을 넣지 않습니다. 메시지를 자동으로 보내지 않습니다.
+■ 개인정보
+대화 내용은 서버로 보내지 않습니다. 복사와 저장은 이 브라우저 안에서 끝납니다.
 
-복사한 메시지 내용은 클립보드에 넣는 동안만 브라우저 안에서 다룹니다. 서버로 보내거나 클립보드 기록으로 저장하지 않습니다. 클립보드를 읽는 권한은 요청하지 않습니다.
+■ 안내
+Chrome에서 chatgpt.com의 닷 대화 화면에서만 작동합니다. ChatGPT 데스크톱 앱과 모바일 앱은 지원하지 않습니다. 결제는 Paddle이 처리하며 Google 결제가 아닙니다. OpenAI의 공식 제품이 아닙니다.
 
-chatgpt.com의 닷 대화에서 동작합니다. 닷 이용 권한을 만들어 주지 않으며, ChatGPT 데스크톱 앱과 모바일 앱은 지원하지 않습니다.
+문의: connect.geniusbrain@gmail.com
 
-## 권한 설명
+## Single purpose
 
-- `storage`: 켜기/끄기와 언어 선택만 이 브라우저에 저장합니다.
-- chatgpt.com: 콘텐츠 스크립트는 이 사이트로 제한되고, 닷 대화로 확인된 페이지에서만 동작합니다.
+Copy messages from a ChatGPT dot conversation, and save that conversation to a file.
 
-## 아직 말하지 않는 것
+## Permission justifications
 
-- 붙여넣기 버튼이 닷 입력창에 글을 넣는다
-- 확인된 대화 전체를 저장한다
-- 4,900원 구매가 열려 있다
-- 스크린샷과 홍보 이미지가 있다
-- 상표 검토가 끝났다
-- 이 초안이 웹스토어에 제출되었거나 심사를 통과했다
+- storage: The extension stores the on/off setting, the language choice, and a token that confirms a purchase in this browser.
+- Host permission (chatgpt.com content script): The extension adds copy icons to dot conversations and reads the messages the user chooses to copy or export. It runs only on this site.
+- Host permission (dot-copy-paste.vercel.app): The extension asks our license server whether Pro was purchased in this browser. It sends only a purchase token and never sends conversation text.
+- Remote code: No remote code is used.
 
-이 버전의 개인정보처리방침은 `PRIVACY_POLICY.md`, 이용·환불 안내는 `TERMS.md`입니다. 둘 다 https://github.com/Christina0922/gpt_dot_copy 에 있습니다.
+Privacy policy: https://dot-copy-paste.vercel.app/privacy
