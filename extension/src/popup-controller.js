@@ -12,7 +12,8 @@ const EXPORT_CODES = {
   "no-page": "noPage",
   "bad-format": "badFormat",
   "exported-loaded": "exportedLoaded",
-  "exported-full": "exportedFull"
+  "exported-full": "exportedFull",
+  running: "exportRunning"
 };
 
 export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}) {
@@ -23,12 +24,15 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
     enabled: doc.querySelector("[data-setting='enabled']"),
     language: doc.querySelector("[data-setting='language']"),
     exportFormat: doc.querySelector("[data-setting='export-format']"),
+    exportButton: doc.querySelector("[data-action='export']"),
+    exportStatus: doc.querySelector("[data-role='export-status']"),
     buy: doc.querySelector("[data-action='buy-pro']"),
     purchaseStatus: doc.querySelector("[data-role='purchase-status']")
   };
 
   let settings = normalizeSettings(null);
   let language = "en";
+  let exporting = false;
 
   function t(key) {
     return createTranslator(language)(key);
@@ -98,17 +102,54 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
     showEntitlement();
   });
 
-  doc.querySelector("[data-action='export']").addEventListener("click", async () => {
+  const ask = (message) => (typeof askPage === "function" ? askPage(message) : Promise.resolve({ ok: false, code: "no-page" }));
+
+  function setExporting(running) {
+    exporting = running;
+    nodes.exportButton.dataset.i18n = running ? "exportStop" : "exportAction";
+    nodes.exportButton.textContent = t(nodes.exportButton.dataset.i18n);
+  }
+
+  function showExportResult(result) {
+    const lines = [t(EXPORT_CODES[result?.code] || "exportFailed")];
+    if (result?.ok && result.report) {
+      const { total, user, dot, images } = result.report;
+      lines.push(t("exportCounts").replace("{total}", total).replace("{user}", user).replace("{dot}", dot));
+      if (images > 0) lines.push(t("exportImages").replace("{images}", images));
+    }
+    nodes.exportStatus.textContent = lines.join("\n");
+  }
+
+  // The export runs in the page, so closing the popup does not stop it; reopening picks it up again.
+  async function followExport() {
+    setExporting(true);
+    for (;;) {
+      const state = await ask({ type: "dcp-export-state" });
+      if (!state?.running) {
+        setExporting(false);
+        showExportResult(state?.result || state);
+        return;
+      }
+      nodes.exportStatus.textContent = t("exportProgress").replace("{count}", state.count);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+  }
+
+  nodes.exportButton.addEventListener("click", async () => {
+    if (exporting) {
+      await ask({ type: "dcp-export-stop" });
+      return;
+    }
     const entitlement = await readEntitlement({ storage, request: licenseRequest });
     if (entitlement.state !== "entitled") {
-      showPurchase(statusMessageKey(entitlement));
+      nodes.exportStatus.textContent = entitlement.state === "sale-closed" ? t("exportLocked") : t(statusMessageKey(entitlement));
       return;
     }
     const format = nodes.exportFormat.value === "markdown" ? "markdown" : "txt";
-    const result = typeof askPage === "function"
-      ? await askPage({ type: "dcp-export", format })
-      : { ok: false, code: "no-page" };
-    showPurchase(EXPORT_CODES[result?.code] || "purchaseUnavailable");
+    const started = ask({ type: "dcp-export", format });
+    const state = await ask({ type: "dcp-export-state" });
+    if (state?.running) await followExport();
+    else showExportResult(await started);
   });
 
   return {
@@ -116,6 +157,14 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
       settings = await loadSettings(storage);
       paint();
       await showEntitlement();
+      const entitlement = await readEntitlement({ storage, request: licenseRequest });
+      if (entitlement.state !== "entitled") {
+        nodes.exportStatus.textContent = entitlement.state === "sale-closed" ? t("exportLocked") : "";
+        return;
+      }
+      const state = await ask({ type: "dcp-export-state" });
+      if (state?.running) await followExport();
+      else if (state?.result) showExportResult(state.result);
     }
   };
 }

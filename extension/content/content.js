@@ -58,7 +58,7 @@ const MESSAGES = {
     basicHeading: "Basic features",
     purchaseHeading: "Purchase",
     detailsLink: "Details",
-    exportShort: "Only the messages loaded now are saved.",
+    exportShort: "Scrolls to the top by itself and saves the whole conversation to this computer.",
     proShort: "Pro one-time KRW 4,900 · no automatic renewal",
     purchaseSignIn: "Sign in or restore a purchase to check it.",
     purchaseSandbox: "A Sandbox purchase is not a live purchase.",
@@ -75,11 +75,17 @@ const MESSAGES = {
     domUnverified: "Copy buttons appear only on a ChatGPT dot conversation page.",
     trademark: "The public product name and trademark review are not finished. Dot Copy Paste is the working name.",
     exportHeading: "Export conversation",
-    exportLimit: "Only messages loaded on screen can be saved. A file is not called the full conversation unless the full thread is confirmed. This is not for sale yet.",
     exportFormat: "Format",
     exportTxt: "TXT",
     exportMarkdown: "Markdown",
     exportAction: "Export conversation",
+    exportStop: "Stop and save what is collected",
+    exportProgress: "Collecting: {count} messages. Keep the dot tab open.",
+    exportCounts: "{total} messages ({user} yours, {dot} from the dot)",
+    exportImages: "{images} messages have pictures or files. Only their text is saved.",
+    exportFailed: "Could not save the conversation. Press F5 on the dot page and try again.",
+    exportRunning: "An export is already running.",
+    exportLocked: "This is a paid feature. It is not on sale yet, so it cannot be used now.",
     proPrice: "Buy Pro — one-time KRW 4,900. There is no monthly subscription and no automatic renewal. Later features are not included.",
     salePreparing: "Sale in preparation",
     buyPro: "Buy Pro — one-time KRW 4,900",
@@ -91,10 +97,10 @@ const MESSAGES = {
     purchaseRefunded: "A refund or payment cancellation removed export access.",
     purchaseUnavailable: "The purchase status could not be checked. The purchase was not cancelled.",
     purchaseSeller: "The seller is the extension developer, not Google. Copying stays free.",
-    notDotPage: "Export runs only on a ChatGPT dot conversation.",
-    exportedLoaded: "Saved the messages loaded on screen. This file is not a confirmed full conversation.",
-    exportedFull: "Saved the confirmed full conversation.",
-    noPage: "The open dot conversation could not be reached.",
+    notDotPage: "Open a ChatGPT dot conversation first.",
+    exportedLoaded: "Saved, but only the messages collected so far. This is not the whole conversation.",
+    exportedFull: "Saved the whole conversation.",
+    noPage: "Open a ChatGPT dot conversation, press F5, and try again.",
     badFormat: "Choose TXT or Markdown."
   },
   ko: {
@@ -116,7 +122,7 @@ const MESSAGES = {
     basicHeading: "기본 기능",
     purchaseHeading: "구매",
     detailsLink: "자세히 보기",
-    exportShort: "현재 불러온 메시지만 저장합니다.",
+    exportShort: "맨 위까지 자동으로 올라가며 대화 전체를 이 컴퓨터에 저장합니다.",
     proShort: "Pro 일회성 4,900원 · 자동 갱신 없음",
     purchaseSignIn: "구매 확인을 위해 로그인하거나 구매를 복원해 주세요.",
     purchaseSandbox: "Sandbox 구매는 실구매로 사용되지 않습니다.",
@@ -133,11 +139,17 @@ const MESSAGES = {
     domUnverified: "복사 버튼은 ChatGPT 닷 대화 화면에만 나타납니다.",
     trademark: "공개 제품명과 상표 검토는 끝나지 않았습니다. Dot Copy Paste는 작업명입니다.",
     exportHeading: "대화 내보내기",
-    exportLimit: "화면에 불러온 메시지만 저장할 수 있습니다. 전체 대화로 확인되기 전에는 전체 내보내기라고 저장하지 않습니다. 이 기능은 아직 판매하지 않습니다.",
     exportFormat: "형식",
     exportTxt: "TXT",
     exportMarkdown: "Markdown",
     exportAction: "대화 내보내기",
+    exportStop: "멈추고 여기까지 저장",
+    exportProgress: "메시지 {count}개를 모았습니다. 닷 탭을 그대로 두세요.",
+    exportCounts: "메시지 {total}개 (내 글 {user}개, 닷 글 {dot}개)",
+    exportImages: "사진이나 파일이 있는 메시지가 {images}개 있습니다. 글자만 저장됩니다.",
+    exportFailed: "대화를 저장하지 못했습니다. 닷 화면에서 F5를 누른 뒤 다시 해 주세요.",
+    exportRunning: "이미 저장하는 중입니다.",
+    exportLocked: "유료 기능입니다. 아직 판매 전이라 지금은 쓸 수 없습니다.",
     proPrice: "Pro 구매 — 일회성 4,900원. 월 구독과 자동 갱신은 없습니다. 이후에 나올 기능까지 포함하지는 않습니다.",
     salePreparing: "판매 준비 중",
     buyPro: "Pro 구매 — 일회성 4,900원",
@@ -149,10 +161,10 @@ const MESSAGES = {
     purchaseRefunded: "환불 또는 결제 취소로 내보내기 권한이 없습니다.",
     purchaseUnavailable: "구매 상태를 확인하지 못했습니다. 구매가 취소된 것은 아닙니다.",
     purchaseSeller: "판매자는 Google이 아니라 이 확장프로그램의 개발자입니다. 복사는 무료입니다.",
-    notDotPage: "닷 대화 화면에서만 내보낼 수 있습니다.",
-    exportedLoaded: "현재 불러온 메시지를 저장했습니다. 전체 대화로 확인된 파일은 아닙니다.",
-    exportedFull: "확인된 전체 대화를 저장했습니다.",
-    noPage: "열려 있는 닷 대화에 연결하지 못했습니다.",
+    notDotPage: "ChatGPT 닷 대화 화면을 먼저 열어 주세요.",
+    exportedLoaded: "여기까지 모은 메시지만 저장했습니다. 대화 전체는 아닙니다.",
+    exportedFull: "대화 전체를 저장했습니다.",
+    noPage: "닷 대화 화면을 열고 F5를 누른 뒤 다시 눌러 주세요.",
     badFormat: "TXT 또는 Markdown을 선택해 주세요."
   }
 };
@@ -1394,7 +1406,109 @@ function hasAttachment(node) {
 return { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport };
 })();
 
+const { mergeWindow, findScroller, collectAll } = (() => {
+
+
+
+// The page loads older messages while scrolling up and may unload newer ones, so windows are merged by message id.
+function mergeWindow(order, ids) {
+  let conflicts = 0;
+  let last = -1;
+  for (const id of ids) {
+    const at = order.indexOf(id);
+    if (at === -1) continue;
+    if (at < last) conflicts += 1;
+    last = Math.max(last, at);
+  }
+  for (let i = ids.length - 1; i >= 0; i -= 1) {
+    if (order.includes(ids[i])) continue;
+    const next = ids.slice(i + 1).find((id) => order.includes(id));
+    if (next) { order.splice(order.indexOf(next), 0, ids[i]); continue; }
+    const prev = ids.slice(0, i).reverse().find((id) => order.includes(id));
+    if (prev) { order.splice(order.indexOf(prev) + 1, 0, ids[i]); continue; }
+    order.unshift(ids[i]);
+  }
+  return conflicts;
+}
+function findScroller(root) {
+  const view = root.ownerDocument.defaultView;
+  const scrolls = (el) => /auto|scroll|overlay/.test(view.getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 4;
+  for (let el = root; el; el = el.parentElement) if (scrolls(el)) return el;
+  for (const el of root.querySelectorAll("*")) if (scrolls(el)) return el;
+  return root;
+}
+function scrollTo(scroller, top) {
+  if (typeof scroller.scrollTo === "function") scroller.scrollTo({ top, behavior: "instant" });
+  else scroller.scrollTop = Math.max(0, top);
+}
+
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+async function collectAll(adapter, doc, { onProgress = () => {}, stopped = () => false, wait = 350, patience = 20 } = {}) {
+  if (!adapter.detect(doc).active) return { ok: false, code: "not-dot-screen" };
+  const root = adapter.getObserverRoot(doc);
+  const scroller = findScroller(root);
+  const order = [];
+  const found = new Map();
+  let conflicts = 0; let duplicateNodes = 0; let gaps = 0;
+  const read = ({ final = false } = {}) => {
+    const ids = [];
+    for (const node of adapter.messagesIn(root)) {
+      const id = node.getAttribute("data-message-id");
+      if (ids.includes(id)) { duplicateNodes += 1; continue; }
+      ids.push(id);
+      const body = adapter.getBodyElement(node);
+      const item = {
+        author: adapter.getAuthor(node) || "unknown",
+        state: "complete",
+        time: readConfirmedTime(node),
+        text: body ? extractPlainText(body) : "",
+        markdown: body ? extractMarkdown(body) : "",
+        attachmentOmitted: Boolean(node.querySelector("img, video, audio, a[download]"))
+      };
+      const old = found.get(id);
+      if (!old || item.text.length >= old.text.length) found.set(id, item);
+    }
+    if (!final && order.length && ids.length && !ids.some((id) => order.includes(id))) gaps += 1;
+    conflicts += mergeWindow(order, ids);
+    onProgress(order.length);
+  };
+  scrollTo(scroller, scroller.scrollHeight);
+  await pause(wait);
+  read();
+  let still = 0;
+  let reachedTop = false;
+  while (!stopped()) {
+    const before = { top: scroller.scrollTop, height: scroller.scrollHeight, count: order.length };
+    scrollTo(scroller, scroller.scrollTop - Math.max(200, scroller.clientHeight * 0.7));
+    await pause(wait);
+    read();
+    const moved = Math.abs(scroller.scrollTop - before.top) > 1 || scroller.scrollHeight !== before.height || order.length !== before.count;
+    still = moved ? 0 : still + 1;
+    if (still >= patience) { reachedTop = true; break; }
+  }
+  scrollTo(scroller, scroller.scrollHeight);
+  await pause(wait);
+  if (reachedTop) read({ final: true });
+  const messages = order.map((id) => found.get(id));
+  return {
+    ok: true, messages, title: readConversationTitle(doc),
+    report: {
+      total: messages.length,
+      user: messages.filter((m) => m.author === "user").length,
+      dot: messages.filter((m) => m.author === "dot").length,
+      unknown: messages.filter((m) => m.author === "unknown").length,
+      empty: messages.filter((m) => !m.text.trim()).length,
+      images: messages.filter((m) => m.attachmentOmitted).length,
+      duplicateNodes, conflicts, gaps, reachedTop
+    }
+  };
+}
+
+return { mergeWindow, findScroller, collectAll };
+})();
+
 const { handleExportRequest, saveTextFile } = (() => {
+
 
 
 
@@ -1407,27 +1521,31 @@ async function handleExportRequest({
   storage,
   sale = SALE,
   request,
-  saveFile
+  saveFile,
+  onProgress,
+  stopped,
+  wait
 } = {}) {
   const entitlement = await readEntitlement({ storage, sale, request });
   if (!mayExport(entitlement)) {
     return { ok: false, code: entitlement.state || "not-purchased" };
   }
   if (format !== "txt" && format !== "markdown") return { ok: false, code: "bad-format" };
-  const collected = collectMessages(adapter, doc);
+  const collected = await collectAll(adapter, doc, { onProgress, stopped, wait });
   if (!collected.ok) return { ok: false, code: collected.code };
-  const scope = exportScope(collected.extent, collected.messages);
+  const { report } = collected;
+  const full = report.total > 0 && report.reachedTop && report.gaps === 0 && report.conflicts === 0;
   const file = buildConversationExport({
     messages: collected.messages,
     title: collected.title,
     exportedAt,
     language,
     format,
-    scope: scope.scope,
-    reason: scope.reason
+    scope: full ? "full" : "loaded",
+    reason: "no-confirmed-total"
   });
   if (typeof saveFile === "function") saveFile({ filename: file.filename, text: file.text, mime: file.mime });
-  return { ok: true, code: scope.scope === "full" ? "exported-full" : "exported-loaded", count: collected.messages.length };
+  return { ok: true, code: full ? "exported-full" : "exported-loaded", count: report.total, report };
 }
 
 function saveTextFile(doc, file) {
@@ -2205,20 +2323,43 @@ function startApp({
     }, delay));
   }
 
+  // One export at a time. It keeps running when the popup closes, and a reopened popup reads this state.
+  const exporting = { running: false, stop: false, count: 0, result: null };
+
   chrome.runtime?.onMessage?.addListener((message, _sender, sendResponse) => {
-    if (!message || message.type !== "dcp-export") return;
+    if (message?.type === "dcp-export-state") {
+      sendResponse({ running: exporting.running, count: exporting.count, result: exporting.result });
+      return;
+    }
+    if (message?.type === "dcp-export-stop") {
+      exporting.stop = true;
+      sendResponse({});
+      return;
+    }
+    if (message?.type !== "dcp-export") return;
+    if (exporting.running) {
+      sendResponse({ ok: false, code: "running" });
+      return;
+    }
+    Object.assign(exporting, { running: true, stop: false, count: 0, result: null });
     handleExportRequest({
       doc,
       adapter,
       format: message.format,
       language: resolveLanguage(settings.language, uiLanguage()),
       storage: chrome.storage?.local,
-      saveFile: (file) => saveTextFile(doc, file)
-    }).then((result) => {
-      sendResponse({ ok: result.ok === true, code: result.code, count: result.count || 0 });
-    }).catch(() => {
-      sendResponse({ ok: false, code: "unavailable" });
-    });
+      saveFile: (file) => saveTextFile(doc, file),
+      onProgress: (count) => {
+        exporting.count = count;
+      },
+      stopped: () => exporting.stop
+    }).then((result) => ({ ok: result.ok === true, code: result.code, count: result.count || 0, report: result.report || null }))
+      .catch(() => ({ ok: false, code: "unavailable" }))
+      .then((result) => {
+        exporting.running = false;
+        exporting.result = result;
+        sendResponse(result);
+      });
     return true;
   });
 
@@ -2246,7 +2387,7 @@ startApp({
   chrome,
   window,
   document,
-  build: "69f6e639e557"
+  build: "d3637ba43387"
 }).catch((error) => {
   const name = error && typeof error.name === "string" ? error.name : "Error";
   console.error("[Dot Copy Paste]", name);

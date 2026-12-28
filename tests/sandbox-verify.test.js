@@ -35,7 +35,7 @@ test("the sale package does not accept a sandbox purchase as Pro", () => {
   assert.equal(mayExport(entitlement), false);
 });
 
-test("the sandbox verify extension exports loaded messages only after a sandbox purchase", async () => {
+test("the sandbox verify extension exports only after a sandbox purchase", async () => {
   const output = buildSandboxVerifyExtension();
   const manifest = JSON.parse(readFileSync(`${output}/manifest.json`, "utf8"));
   assert.equal(manifest.name, "Dot Copy Paste Sandbox Verify");
@@ -82,16 +82,17 @@ test("the sandbox verify extension exports loaded messages only after a sandbox 
     format: "txt",
     language: "ko",
     exportedAt: new Date("2026-11-12T00:00:00Z"),
+    wait: 0,
     storage: { async get() { return { licenseSession: { token: buyer.token } }; } },
     sale: verifySale,
     request() { return status.body; },
     saveFile(file) { saved.push(file); }
   });
   assert.equal(exported.ok, true);
-  assert.equal(exported.code, "exported-loaded");
+  assert.equal(exported.code, "exported-full");
   assert.equal(saved[0].text.includes("검증 문장"), true);
-  assert.equal(saved[0].text.includes("현재 불러온 메시지 내보내기"), true);
-  assert.equal(saved[0].text.includes("대화 전체 내보내기"), false);
+  assert.equal(saved[0].text.includes("현재 불러온 메시지 내보내기"), false);
+  assert.equal(saved[0].text.includes("대화 전체 내보내기"), true);
   const unpaid = await handleExportRequest({
     doc: fixture(),
     adapter: fixtureAdapter(),

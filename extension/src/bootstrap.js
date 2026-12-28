@@ -145,20 +145,43 @@ export function startApp({
     }, delay));
   }
 
+  // One export at a time. It keeps running when the popup closes, and a reopened popup reads this state.
+  const exporting = { running: false, stop: false, count: 0, result: null };
+
   chrome.runtime?.onMessage?.addListener((message, _sender, sendResponse) => {
-    if (!message || message.type !== "dcp-export") return;
+    if (message?.type === "dcp-export-state") {
+      sendResponse({ running: exporting.running, count: exporting.count, result: exporting.result });
+      return;
+    }
+    if (message?.type === "dcp-export-stop") {
+      exporting.stop = true;
+      sendResponse({});
+      return;
+    }
+    if (message?.type !== "dcp-export") return;
+    if (exporting.running) {
+      sendResponse({ ok: false, code: "running" });
+      return;
+    }
+    Object.assign(exporting, { running: true, stop: false, count: 0, result: null });
     handleExportRequest({
       doc,
       adapter,
       format: message.format,
       language: resolveLanguage(settings.language, uiLanguage()),
       storage: chrome.storage?.local,
-      saveFile: (file) => saveTextFile(doc, file)
-    }).then((result) => {
-      sendResponse({ ok: result.ok === true, code: result.code, count: result.count || 0 });
-    }).catch(() => {
-      sendResponse({ ok: false, code: "unavailable" });
-    });
+      saveFile: (file) => saveTextFile(doc, file),
+      onProgress: (count) => {
+        exporting.count = count;
+      },
+      stopped: () => exporting.stop
+    }).then((result) => ({ ok: result.ok === true, code: result.code, count: result.count || 0, report: result.report || null }))
+      .catch(() => ({ ok: false, code: "unavailable" }))
+      .then((result) => {
+        exporting.running = false;
+        exporting.result = result;
+        sendResponse(result);
+      });
     return true;
   });
 

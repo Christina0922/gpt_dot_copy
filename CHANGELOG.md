@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Export scrolls to the top by itself, merges every screen by message id, and shows progress and a count. It says so when it could not confirm the whole conversation.
+- The export button explains, right below it, that the feature is paid and not on sale yet.
+
 ## 0.3.1
 
 - Ordinary status notes are no longer logged as warnings, so Chrome does not list them as extension errors.

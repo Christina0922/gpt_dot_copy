@@ -55,7 +55,7 @@ test("popup has no clipboard permission menu and does not start a payment", asyn
   let asked = 0;
   const popup = wirePopup(doc, {
     chrome,
-    version: "0.3.1",
+    version: "0.3.2",
     askPage() {
       asked += 1;
       return { ok: true, code: "exported-full" };
@@ -71,12 +71,12 @@ test("popup has no clipboard permission menu and does not start a payment", asyn
   assert.equal(doc.querySelector("input[type='email']"), null);
   assert.equal(chrome.calls.includes("request"), false);
   assert.equal(chrome.calls.includes("remove"), false);
-  assert.equal(doc.querySelector("[data-i18n='exportShort']").textContent, "Only the messages loaded now are saved.");
+  assert.equal(doc.querySelector("[data-i18n='exportShort']").textContent, "Scrolls to the top by itself and saves the whole conversation to this computer.");
   assert.equal(doc.querySelector("[data-i18n='proShort']").textContent, "Pro one-time KRW 4,900 · no automatic renewal");
   assert.equal(doc.querySelector("[data-i18n='freeStatus']").textContent, "Free");
   assert.equal(doc.querySelector("details").open, false);
   assert.equal(doc.querySelector("[data-i18n='domUnverified']").textContent, "Copy buttons appear only on a ChatGPT dot conversation page.");
-  assert.equal(doc.querySelector("[data-role='version']").textContent, "0.3.1");
+  assert.equal(doc.querySelector("[data-role='version']").textContent, "0.3.2");
   assert.equal(doc.querySelector("[data-action='buy-pro']").disabled, true);
   assert.equal(doc.querySelector("[data-action='buy-pro']").textContent, "Sale in preparation");
   assert.equal(doc.querySelector("[data-role='purchase-status']").textContent, "No purchase was confirmed for this account.");
@@ -85,6 +85,7 @@ test("popup has no clipboard permission menu and does not start a payment", asyn
   doc.querySelector("[data-action='export']").click();
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(asked, 0);
+  assert.equal(doc.querySelector("[data-role='export-status']").textContent, "This is a paid feature. It is not on sale yet, so it cannot be used now.");
   assert.equal(doc.querySelector("[data-setting='enabled']").checked, true);
   assert.equal(chrome.storageState.settings.enabled, true);
 });
@@ -95,7 +96,7 @@ test("a missing login session asks for sign-in and does not export", async () =>
   let asked = 0;
   const popup = wirePopup(doc, {
     chrome,
-    version: "0.3.1",
+    version: "0.3.2",
     askPage() {
       asked += 1;
       return { ok: true, code: "exported-full" };

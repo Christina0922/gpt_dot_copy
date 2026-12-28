@@ -19,6 +19,7 @@ const order = [
   "src/sale.js",
   "src/entitlement.js",
   "src/export-conversation.js",
+  "src/collect-conversation.js",
   "src/export-action.js",
   "src/controller.js",
   "src/bootstrap.js"

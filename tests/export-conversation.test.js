@@ -3,6 +3,7 @@ import test from "node:test";
 import { handleExportRequest } from "../extension/src/export-action.js";
 import { buildConversationExport, collectMessages, exportFilename,
   formatMessageTime, exportScope, sanitizeTitle } from "../extension/src/export-conversation.js";
+import { collectAll, mergeWindow } from "../extension/src/collect-conversation.js";
 import { liveAdapter } from "../extension/src/live-adapter.js";
 import { SALE } from "../extension/src/sale.js";
 import { startApp } from "../extension/src/bootstrap.js";
@@ -151,7 +152,7 @@ test("the shipped extension does not export from a local pro flag or a page mess
   assert.deepEqual(seen, []);
 });
 
-test("a server entitlement can export loaded messages without sending the conversation", async () => {
+test("a server entitlement can export the conversation without sending the conversation", async () => {
   const seen = [];
   const saved = [];
   const dom = loadDom(withAuthors(`<div data-role="messages-scroll">${article({ html: "<p>저장할 문장</p>" })}</div>`, ["user"], ["complete"]), "https://chatgpt.com/dots/home");
@@ -161,6 +162,7 @@ test("a server entitlement can export loaded messages without sending the conver
     format: "markdown",
     language: "ko",
     exportedAt,
+    wait: 0,
     storage: { async get() { return { licenseSession: { token: "a".repeat(64), pro: true } }; } },
     sale: { open: true, fullExportVerified: true, apiBase: "configured" },
     request(body) {
@@ -171,10 +173,10 @@ test("a server entitlement can export loaded messages without sending the conver
       saved.push(file);
     }
   });
-  assert.equal(result.code, "exported-loaded");
+  assert.equal(result.code, "exported-full");
   assert.deepEqual(seen, [{ token: "a".repeat(64) }]);
   assert.equal(JSON.stringify(seen).includes("저장할 문장"), false);
-  assert.equal(saved[0].text.includes("현재 불러온 메시지 내보내기"), true);
+  assert.equal(saved[0].text.includes("대화 전체 내보내기"), true);
   assert.equal(saved[0].text.includes("저장할 문장"), true);
 });
 
@@ -203,4 +205,19 @@ test("times and file dates use the reader's own time zone", () => {
   assert.equal(formatMessageTime("10:00", "ko"), "10:00");
   const early = new Date(2026, 11, 28, 1, 0);
   assert.equal(exportFilename("닷", early, "txt"), "닷-2026-12-28.txt");
+});
+
+test("overlapping screens merge in order and a skipped stretch is reported", () => {
+  const order = ["m5", "m6", "m7"];
+  assert.equal(mergeWindow(order, ["m3", "m4", "m5"]), 0);
+  assert.equal(mergeWindow(order, ["m7", "m8"]), 0);
+  assert.deepEqual(order, ["m3", "m4", "m5", "m6", "m7", "m8"]);
+  assert.equal(mergeWindow(order, ["m4", "m3"]), 1);
+});
+
+test("a stopped export is never called the whole conversation", async () => {
+  const dom = loadDom(withAuthors(`<div data-role="messages-scroll">${article({ html: "<p>문장</p>" })}</div>`, ["user"], ["complete"]), "https://chatgpt.com/dots/home");
+  const collected = await collectAll(adapterFrom({}), dom.window.document, { wait: 0, stopped: () => true });
+  assert.equal(collected.report.reachedTop, false);
+  assert.equal(collected.report.total, 1);
 });
