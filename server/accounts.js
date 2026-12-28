@@ -1,6 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// A browser with a confirmed purchase stays signed in for a year after its last check.
+export const PURCHASE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+export const PURCHASE_RENEW_MS = 335 * 24 * 60 * 60 * 1000;
 
 export function createMemoryStore() {
   return {

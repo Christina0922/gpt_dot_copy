@@ -19,7 +19,7 @@ test("the sale package does not accept a sandbox purchase as Pro", () => {
   for (const forbidden of ["sandboxExport", "sandbox-verify", "exportVerify", "127.0.0.1", "DCP_SANDBOX_EXPORT"]) {
     assert.equal(source.includes(forbidden), false, forbidden);
   }
-  assert.equal(SALE.open, false);
+  assert.equal(SALE.sandboxExport, undefined);
   const body = {
     entitled: false,
     state: "sandbox",

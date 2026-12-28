@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Buy Pro opens the purchase page for this browser, and Pro opens here as soon as the server confirms the signed payment.
+- A purchased browser stays signed in for a year after its last check. Restore by email works on another computer.
+- The popup says nothing about purchases until there is something to say.
+
 ## 0.3.3
 
 - Copy and export keep a space that sits at the start of a nested element, so two words no longer run together.

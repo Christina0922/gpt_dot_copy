@@ -36,11 +36,11 @@ const EMAIL = "connect.geniusbrain@gmail.com";
 const STORE = "https://chromewebstore.google.com/detail/dot-copy-paste/ndpennnmcicncopijfkmplbmkndkcdej";
 const UPDATED = { ko: "2026년 12월 28일", en: "December 28, 2026" };
 
-export function renderPage({ path = "/", sandbox = null } = {}) {
+export function renderPage({ path = "/", sandbox = null, live = null } = {}) {
   const pages = {
     "/": homePage(),
-    "/price": pricePage(),
-    "/purchase": purchasePage(),
+    "/price": pricePage(live),
+    "/purchase": purchasePage(live),
     "/success": successPage(),
     "/failure": failurePage(),
     "/restore": restorePage(),
@@ -102,29 +102,74 @@ function homePage() {
     <h2>Your conversation stays on your computer</h2><p>Copying and saving happen inside your browser. Conversation text is not sent to our server.</p></div>`));
 }
 
-function pricePage() {
+function pricePage(live) {
   return documentPage("Dot Copy Paste 가격 · Pricing", both(`
     <h1>가격</h1>
     <div class="plans"><div><h2>무료</h2><p class="amount">0원</p><ul><li>메시지를 텍스트로 복사</li><li>메시지를 마크다운으로 복사</li><li>한국어와 영어 지원</li></ul><p><a href="${STORE}">Chrome 웹 스토어에서 설치</a></p></div>
-    <div><h2>Pro</h2><p class="amount">4,900원</p><ul><li>무료 기능 전부</li><li>대화 전체 내보내기 (TXT, 마크다운)</li><li>메시지마다 작성자와 시간 표시</li></ul><p>한 번만 결제합니다. 월 구독과 자동 갱신은 없습니다.</p><p><button type="button" disabled>판매 준비 중</button></p></div></div>
-    <div class="text"><p>결제 창은 아직 열리지 않았습니다. 지금은 이 페이지에서 결제가 시작되지 않습니다.</p>
-    <p>결제와 영수증은 공식 재판매사인 Paddle이 처리합니다. 결제 후 확장 프로그램에서 구매를 확인하면 Pro가 열립니다. 구매일부터 14일 안에는 이유와 상관없이 <a href="/refund">환불</a>받을 수 있습니다.</p></div>`, `
+    <div><h2>Pro</h2><p class="amount">4,900원</p><ul><li>무료 기능 전부</li><li>대화 전체 내보내기 (TXT, 마크다운)</li><li>메시지마다 작성자와 시간 표시</li></ul><p>한 번만 결제합니다. 월 구독과 자동 갱신은 없습니다.</p>${live ? `<p>확장 프로그램 창의 <strong>Pro 구매</strong> 버튼에서 결제합니다.</p>` : `<p><button type="button" disabled>판매 준비 중</button></p>`}</div></div>
+    <div class="text">${live ? "" : "<p>결제 창은 아직 열리지 않았습니다. 지금은 이 페이지에서 결제가 시작되지 않습니다.</p>"}
+    <p>결제와 영수증은 공식 재판매사인 Paddle이 처리합니다. 결제가 확인되면 그 브라우저의 확장 프로그램에서 Pro가 바로 열립니다. 구매일부터 14일 안에는 이유와 상관없이 <a href="/refund">환불</a>받을 수 있습니다.</p></div>`, `
     <h1>Pricing</h1>
     <div class="plans"><div><h2>Free</h2><p class="amount">KRW 0</p><ul><li>Copy a message as plain text</li><li>Copy a message as Markdown</li><li>English and Korean</li></ul><p><a href="${STORE}">Install from the Chrome Web Store</a></p></div>
-    <div><h2>Pro</h2><p class="amount">KRW 4,900</p><ul><li>Everything in Free</li><li>Export a whole conversation (TXT or Markdown)</li><li>Author and time on every message</li></ul><p>Pay once. There is no subscription and no automatic renewal.</p><p><button type="button" disabled>Sale in preparation</button></p></div></div>
-    <div class="text"><p>Checkout is not open yet, so this page does not start a payment now.</p>
-    <p>Payment and receipts are handled by Paddle, our online reseller. After payment, Pro unlocks when the extension confirms the purchase. You can get a <a href="/refund">refund</a> for any reason within 14 days of purchase.</p></div>`));
+    <div><h2>Pro</h2><p class="amount">KRW 4,900</p><ul><li>Everything in Free</li><li>Export a whole conversation (TXT or Markdown)</li><li>Author and time on every message</li></ul><p>Pay once. There is no subscription and no automatic renewal.</p>${live ? `<p>Buy with the <strong>Buy Pro</strong> button in the extension window.</p>` : `<p><button type="button" disabled>Sale in preparation</button></p>`}</div></div>
+    <div class="text">${live ? "" : "<p>Checkout is not open yet, so this page does not start a payment now.</p>"}
+    <p>Payment and receipts are handled by Paddle, our online reseller. Pro unlocks in that browser's extension as soon as the payment is confirmed. You can get a <a href="/refund">refund</a> for any reason within 14 days of purchase.</p></div>`));
 }
 
-function purchasePage() {
-  return documentPage("구매 안내", `
-    <h1>구매</h1>
-    <p>Pro는 일회성 4,900원입니다. 판매자가 Google이 아니라 확장프로그램 개발자입니다.</p>
-    <p><strong>판매 준비 중</strong>입니다. 이 버튼은 결제 페이지를 열지 않습니다.</p>
-    <p><button type="button" disabled>판매 준비 중</button></p>
-    <p>Sandbox 결제 연결은 공개 구매 버튼과 분리되어 있습니다. Sandbox 구매는 실구매 권한으로 쓰지 않습니다. 테스트 결제 화면이 연결되어 있을 때만 <a href="/sandbox">Sandbox 결제</a>를 사용합니다.</p>
-    <p>로그인 세션이 없으면 구매가 없다고 단정하지 않습니다. 구매가 확인되지 않은 계정, 환불된 계정, 서버 장애는 서로 다른 상태입니다. 서버 장애는 구매를 취소하지 않습니다.</p>
-    <p><a href="/price">가격</a></p>`);
+function purchasePage(live) {
+  if (!live) {
+    return documentPage("구매 · Buy Pro", `<div class="text">${both(`
+      <h1>Pro 구매</h1><p>대화 전체 내보내기, 한 번 결제 4,900원입니다.</p><p><strong>판매 준비 중</strong>입니다. 지금은 결제가 시작되지 않습니다.</p><p><button type="button" disabled>판매 준비 중</button></p>`, `
+      <h1>Buy Pro</h1><p>Whole-conversation export, a one-time payment of KRW 4,900.</p><p>The sale is <strong>in preparation</strong>. No payment starts now.</p><p><button type="button" disabled>Sale in preparation</button></p>`)}</div>`);
+  }
+  return documentPage("구매 · Buy Pro", `<div class="text">${both(`
+    <h1>Pro 구매</h1><p>ChatGPT 닷 대화 전체를 TXT나 마크다운 파일로 저장합니다. 4,900원을 한 번만 결제하고, 월 구독은 없습니다.</p>`, `
+    <h1>Buy Pro</h1><p>Save a whole ChatGPT dot conversation as a TXT or Markdown file. Pay KRW 4,900 once, with no subscription.</p>`)}
+    <form id="buy" hidden>
+      <p><label for="buy-email">${span("결제할 이메일", "Your email")}</label><br><input id="buy-email" type="email" autocomplete="email" required maxlength="254"></p>
+      ${both("<p class=\"note\">다른 컴퓨터에서 Pro를 복원할 때 이 이메일을 씁니다.</p>", "<p class=\"note\">You will use this email to restore Pro on another computer.</p>")}
+      <p><button type="submit" id="buy-button">${span("4,900원 결제하기", "Pay KRW 4,900")}</button></p>
+      ${both(`<p class="note">결제하면 <a href="/terms">이용약관</a>과 <a href="/refund">환불 정책</a>에 동의하는 것으로 봅니다. 14일 안에는 이유와 상관없이 환불됩니다. 원화가 아닌 돈으로 결제하면 결제 창에 표시된 금액이 청구됩니다.</p>`, `<p class="note">By paying you agree to the <a href="/terms">Terms</a> and <a href="/refund">Refund Policy</a>. You can get a refund for any reason within 14 days. If you pay in another currency, you are charged the amount shown at checkout.</p>`)}
+    </form>
+    <div id="state" role="status">
+      <div data-state="install">${both(`<p>구매는 확장 프로그램에서 시작합니다. 크롬 오른쪽 위에서 <strong>Dot Copy Paste</strong>를 열고 <strong>Pro 구매</strong>를 눌러 주세요.</p><p><a class="button" href="${STORE}">확장 프로그램 설치하기</a></p>`, `<p>Start from the extension. Open <strong>Dot Copy Paste</strong> at the top right of Chrome and press <strong>Buy Pro</strong>.</p><p><a class="button" href="${STORE}">Install the extension</a></p>`)}</div>
+      <div data-state="waiting" hidden>${both("<p><strong>결제를 확인하고 있습니다.</strong> 보통 1분 안에 끝납니다. 이 창을 그대로 두세요.</p>", "<p><strong>Confirming your payment.</strong> This usually takes less than a minute. Keep this page open.</p>")}</div>
+      <div data-state="done" hidden>${both("<p><strong>Pro가 열렸습니다.</strong> 닷 대화 화면으로 돌아가 확장 프로그램에서 <strong>대화 내보내기</strong>를 누르세요.</p>", "<p><strong>Pro is ready.</strong> Go back to your dot conversation and press <strong>Export conversation</strong> in the extension.</p>")}</div>
+      <div data-state="late" hidden>${both(`<p>결제는 접수됐지만 확인이 늦어지고 있습니다. 다시 결제하지 마시고, 잠시 뒤 확장 프로그램에서 <strong>구매 상태 확인</strong>을 눌러 주세요. 계속 안 되면 ${EMAIL} 으로 알려 주세요.</p>`, `<p>Your payment went through, but confirmation is taking longer than usual. Do not pay again. Press <strong>Check purchase status</strong> in the extension a little later. If it still does not work, write to ${EMAIL}.</p>`)}</div>
+      <div data-state="problem" hidden>${both("<p>결제 창을 열지 못했습니다. 잠시 뒤 확장 프로그램에서 <strong>Pro 구매</strong>를 다시 눌러 주세요.</p>", "<p>Checkout could not open. Press <strong>Buy Pro</strong> in the extension again in a moment.</p>")}</div>
+    </div></div>
+    <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+    <script>(function(){
+      var form=document.getElementById("buy"),button=document.getElementById("buy-button"),paid=false;
+      var found=/^#([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(location.hash);
+      if(found){try{sessionStorage.setItem("dcp_buy",location.hash)}catch(e){}history.replaceState(null,"",location.pathname)}
+      else{try{found=/^#([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(sessionStorage.getItem("dcp_buy")||"")}catch(e){}}
+      function show(name){document.querySelectorAll("[data-state]").forEach(function(n){n.hidden=n.dataset.state!==name});form.hidden=name!=="form"}
+      function status(){return fetch("/api/status",{headers:{authorization:"Bearer "+found[2]},cache:"no-store"}).then(function(r){return r.json()})}
+      function wait(left){status().catch(function(){return{}}).then(function(b){if(b.entitled===true){show("done");return}if(left<=0){show("late");return}setTimeout(function(){wait(left-1)},3000)})}
+      if(!found){show("install");return}
+      if(typeof Paddle==="undefined"){show("problem");return}
+      Paddle.Initialize({token:${JSON.stringify(live.clientToken)},eventCallback:function(event){
+        if(!event)return;
+        if(event.name==="checkout.completed"&&!paid){paid=true;show("waiting");wait(40)}
+        if(event.name==="checkout.closed"){button.disabled=false;if(paid)return}
+      }});
+      status().then(function(b){show(b.entitled===true?"done":b.state==="not-purchased"?"form":"problem")}).catch(function(){show("problem")});
+      form.addEventListener("submit",function(event){
+        event.preventDefault();
+        if(button.disabled||paid)return;
+        button.disabled=true;
+        var email=document.getElementById("buy-email").value.trim().toLowerCase();
+        crypto.subtle.digest("SHA-256",new TextEncoder().encode(email)).then(function(raw){
+          var hash=Array.from(new Uint8Array(raw)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+          Paddle.Checkout.open({items:[{priceId:${JSON.stringify(live.priceId)},quantity:1}],customer:{email:email},customData:{accountId:found[1],emailHash:hash},settings:{displayMode:"overlay",allowLogout:false,locale:document.documentElement.dataset.lang}});
+        }).catch(function(){button.disabled=false;show("problem")});
+      });
+    })()</script>`);
+}
+
+function span(ko, en) {
+  return `<span class="ko">${ko}</span><span class="en">${en}</span>`;
 }
 
 function successPage() {
@@ -182,7 +227,7 @@ function restoreDonePage() {
   return documentPage("복원 링크를 확인했습니다", `
     <h1>이 브라우저에서 구매 기록을 확인합니다</h1>
     <p>링크 확인은 새 결제를 만들지 않습니다. 이미 서버에 기록된 구매만 이 브라우저의 확장프로그램이 조회할 수 있습니다.</p>
-    <p>판매가 준비 중인 동안에는 대화 내보내기가 열리지 않습니다.</p>`);
+    <p>닷 대화 화면에서 확장프로그램을 열면 구매한 기능을 쓸 수 있습니다. Open the extension on your dot conversation to use what you bought.</p>`);
 }
 
 function privacyPage() {
@@ -193,8 +238,8 @@ function privacyPage() {
     <h2>구매할 때 저장하는 것과 이유</h2><ul><li>결제 이메일의 해시, 계정 식별자, 주문 번호, 결제 알림 번호, 상품, 금액, 통화, 권한 상태: 구매를 확인하고 복원하며 환불을 반영하기 위해 (계약 이행)</li><li>로그인 토큰의 해시와 만료 시각: 구매한 브라우저를 알아보기 위해 (계약 이행)</li><li>짧게 보관하는 요청 횟수 기록: 복원 요청 남용을 막기 위해 (정당한 이익)</li></ul>
     <p>이메일 원문은 구매 기록에 저장하지 않습니다. 구매 복원을 요청하면 링크를 보내는 데에만 사용합니다. 카드 정보는 Paddle이 직접 받으며 저희는 보거나 저장하지 않습니다.</p>
     <h2>함께 처리하는 곳</h2><ul><li>Paddle: 결제, 세금, 영수증, 환불 (판매 책임자, Merchant of Record)</li><li>서버와 데이터베이스, 복원 메일 발송을 맡은 업체</li><li>법에 따라 요구받은 경우의 관계 기관</li></ul><p>이 업체들의 서버는 대한민국 밖에 있을 수 있습니다. 개인정보를 팔거나 광고에 쓰지 않습니다.</p>
-    <h2>보관 기간</h2><p>로그인은 30일 뒤 만료됩니다. 구매 기록은 구매를 확인하고 복원해 드리는 동안 보관하며, 삭제를 요청하면 법에 따라 보관해야 하는 기록을 빼고 지웁니다.</p>
-    <h2>쿠키</h2><p>구매 복원 링크를 확인하면 로그인을 유지하는 필수 쿠키 하나를 30일 동안 씁니다. 언어 선택은 이 브라우저에만 저장합니다.</p>
+    <h2>보관 기간</h2><p>구매하지 않은 브라우저의 기록은 30일 뒤, 구매한 브라우저의 로그인은 마지막으로 확인한 날부터 1년 뒤 만료됩니다. 구매 기록은 구매를 확인하고 복원해 드리는 동안 보관하며, 삭제를 요청하면 법에 따라 보관해야 하는 기록을 빼고 지웁니다.</p>
+    <h2>쿠키</h2><p>구매 복원 링크를 확인하면 로그인을 유지하는 필수 쿠키 하나를 최대 1년 동안 씁니다. 언어 선택은 이 브라우저에만 저장합니다.</p>
     <h2>안전 조치</h2><p>모든 통신은 암호화된 연결을 쓰고, 이메일과 토큰은 원문 대신 해시로 저장합니다.</p>
     <h2>요청할 수 있는 것</h2><p>자신의 개인정보를 열람, 정정, 삭제하거나 처리 중지를 요청할 수 있습니다. 해당하는 법에 따라 처리 제한, 이동, 이의 제기와 감독 기관 신고도 할 수 있습니다. ${EMAIL} 으로 요청하면 한 달 안에 답합니다.</p>`, `
     <h1>Privacy Policy</h1><p class="note">Effective ${UPDATED.en}</p>
@@ -203,8 +248,8 @@ function privacyPage() {
     <h2>What we store for a purchase, and why</h2><ul><li>A hash of the payment email, an account ID, the order number, the payment notice ID, the product, amount, currency, and access status: to confirm and restore the purchase and apply refunds (performance of a contract)</li><li>A hash of the sign-in token and its expiry time: to recognize the browser that made the purchase (performance of a contract)</li><li>A short-lived request counter: to prevent abuse of restore requests (legitimate interest)</li></ul>
     <p>The email address itself is not kept in the purchase record. When you ask to restore a purchase, it is used only to send the link. Paddle collects card details directly; we never see or store them.</p>
     <h2>Who processes data with us</h2><ul><li>Paddle: payment, tax, receipts, and refunds, as Merchant of Record</li><li>Providers that run our server and database and deliver restore emails</li><li>Authorities, where the law requires it</li></ul><p>These providers may use servers outside your country. We do not sell personal data or use it for advertising.</p>
-    <h2>How long we keep it</h2><p>A sign-in expires after 30 days. Purchase records are kept while we need them to confirm and restore your purchase. If you ask us to delete them, we do so except for records the law requires us to keep.</p>
-    <h2>Cookies</h2><p>Confirming a restore link sets one necessary cookie that keeps you signed in for 30 days. Your language choice is stored only in this browser.</p>
+    <h2>How long we keep it</h2><p>The record of a browser without a purchase expires after 30 days. A purchased browser stays signed in for one year after its last check. Purchase records are kept while we need them to confirm and restore your purchase. If you ask us to delete them, we do so except for records the law requires us to keep.</p>
+    <h2>Cookies</h2><p>Confirming a restore link sets one necessary cookie that keeps you signed in for up to one year. Your language choice is stored only in this browser.</p>
     <h2>Security</h2><p>Connections are encrypted, and emails and tokens are stored as hashes instead of plain text.</p>
     <h2>Your rights</h2><p>You can ask to access, correct, or delete your data, or to stop its processing. Depending on the law that applies to you, you can also ask for restriction or portability, object, withdraw consent, and complain to a supervisory authority. Write to ${EMAIL} and we will answer within one month.</p>`)}</div>`);
 }

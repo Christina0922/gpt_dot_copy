@@ -1,4 +1,4 @@
-import { createAccount, accountFromToken, createMemoryStore, revokeToken } from "./accounts.js";
+import { createAccount, accountFromToken, createMemoryStore, PURCHASE_TTL_MS, revokeToken } from "./accounts.js";
 import { accountIdForEmail, allowRestoreAttempt, consumeLoginLink, emailHash, issueLoginLink } from "./login.js";
 import { applyDecision, statusForToken } from "./purchase.js";
 import { createPostgresStore } from "./postgres.js";
@@ -18,7 +18,9 @@ export function createMemoryRuntime() {
         if (account) revokeToken(store, token);
         return { status: 401, body: { entitled: false, state: "unauthorized", source: "server" } };
       }
-      return { status: 200, body: statusForToken(store, token) };
+      const body = statusForToken(store, token);
+      if (body.entitled) account.expiresAt = now + PURCHASE_TTL_MS;
+      return { status: 200, body };
     },
     async revokeSession(token) {
       return revokeToken(store, token);
@@ -26,10 +28,13 @@ export function createMemoryRuntime() {
     async allowRestore(input) {
       return allowRestoreAttempt(store, input);
     },
-    async applyNotification(decision, email) {
+    async applyNotification(decision, email, knownHash = "") {
       const result = applyDecision(store, decision);
-      const hash = emailHash(email);
-      if (result.granted && hash) store.emails.set(decision.accountId, hash);
+      const hash = knownHash || emailHash(email);
+      if (result.granted && hash) {
+        for (const [accountId, stored] of store.emails) if (stored === hash) store.emails.delete(accountId);
+        store.emails.set(decision.accountId, hash);
+      }
       return result;
     },
     async accountIdForEmail(email) {

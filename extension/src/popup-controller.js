@@ -16,7 +16,9 @@ const EXPORT_CODES = {
   running: "exportRunning"
 };
 
-export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}) {
+const LOCKED = new Set(["sale-closed", "not-purchased", "unauthorized"]);
+
+export function wirePopup(doc, { chrome, version, askPage, licenseRequest, createSession, openTab } = {}) {
   const storage = chrome.storage.local;
   const nodes = {
     version: doc.querySelector("[data-role='version']"),
@@ -33,6 +35,7 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
   let settings = normalizeSettings(null);
   let language = "en";
   let exporting = false;
+  let owned = false;
 
   function t(key) {
     return createTranslator(language)(key);
@@ -46,8 +49,9 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
     language = resolveLanguage(settings.language, uiLanguage());
     doc.documentElement.lang = language === "ko" ? "ko" : "en";
     const purchase = purchasePresentation();
-    nodes.buy.dataset.i18n = purchase.labelKey;
-    nodes.buy.disabled = purchase.disabled;
+    nodes.buy.dataset.i18n = owned ? "proOwned" : purchase.labelKey;
+    nodes.buy.disabled = owned || purchase.disabled;
+    doc.querySelector("[data-role='badge']").dataset.i18n = owned ? "proBadge" : "freeStatus";
     const restore = doc.querySelector("[data-action='restore-purchase']");
     restore.href = SALE.statusBase ? `${SALE.statusBase}/restore` : "";
     for (const node of doc.querySelectorAll("[data-i18n]")) {
@@ -70,9 +74,15 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
     nodes.purchaseStatus.textContent = t(key);
   }
 
-  async function showEntitlement() {
+  async function showEntitlement({ asked = false } = {}) {
     const entitlement = await readPurchaseStatus({ storage, request: licenseRequest });
-    showPurchase(statusMessageKey(entitlement, { saleOpen: SALE.open === true }));
+    if (owned !== (entitlement.state === "entitled")) {
+      owned = !owned;
+      paint();
+    }
+    // Someone who has not bought anything needs no message until they ask.
+    const nothing = entitlement.state === "unauthorized" || entitlement.state === "not-purchased";
+    if (asked || !nothing) showPurchase(nothing ? "purchaseNone" : statusMessageKey(entitlement, { saleOpen: SALE.open === true }));
     return entitlement;
   }
 
@@ -87,19 +97,39 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
     if (nodes.purchaseStatus.textContent) await showEntitlement();
   });
 
-  nodes.buy.addEventListener("click", () => {
-    showPurchase("salePreparing");
-  });
+  // The page that takes the payment gets this browser's id, so Pro opens here without a code to copy.
+  async function buy() {
+    if (nodes.buy.disabled) return;
+    nodes.buy.disabled = true;
+    try {
+      const entitlement = await showEntitlement();
+      if (entitlement.state === "entitled") return;
+      const stored = (await storage.get("licenseSession"))?.licenseSession;
+      let session = entitlement.state === "not-purchased" && stored?.accountId && stored?.token ? stored : null;
+      if (!session) {
+        session = await createSession?.();
+        if (!/^[a-f0-9]{32}$/.test(session?.accountId || "") || !/^[a-f0-9]{64}$/.test(session?.token || "")) throw new Error("session");
+        await storage.set({ licenseSession: { accountId: session.accountId, token: session.token } });
+      }
+      await openTab?.(`${SALE.statusBase}/purchase#${session.accountId}.${session.token}`);
+    } catch {
+      showPurchase("buyFailed");
+    } finally {
+      nodes.buy.disabled = owned;
+    }
+  }
+
+  nodes.buy.addEventListener("click", buy);
 
   doc.querySelector("[data-action='restore-purchase']").addEventListener("click", (event) => {
     const href = event.currentTarget.getAttribute("href") || "";
     if (href.startsWith("https://")) return;
     event.preventDefault();
-    showEntitlement();
+    showEntitlement({ asked: true });
   });
 
   doc.querySelector("[data-action='purchase-status']").addEventListener("click", () => {
-    showEntitlement();
+    showEntitlement({ asked: true });
   });
 
   const ask = (message) => (typeof askPage === "function" ? askPage(message) : Promise.resolve({ ok: false, code: "no-page" }));
@@ -142,7 +172,7 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
     }
     const entitlement = await readEntitlement({ storage, request: licenseRequest });
     if (entitlement.state !== "entitled") {
-      nodes.exportStatus.textContent = entitlement.state === "sale-closed" ? t("exportLocked") : t(statusMessageKey(entitlement));
+      nodes.exportStatus.textContent = LOCKED.has(entitlement.state) ? t("exportLocked") : t(statusMessageKey(entitlement));
       return;
     }
     const format = nodes.exportFormat.value === "markdown" ? "markdown" : "txt";
@@ -159,7 +189,7 @@ export function wirePopup(doc, { chrome, version, askPage, licenseRequest } = {}
       await showEntitlement();
       const entitlement = await readEntitlement({ storage, request: licenseRequest });
       if (entitlement.state !== "entitled") {
-        nodes.exportStatus.textContent = entitlement.state === "sale-closed" ? t("exportLocked") : "";
+        nodes.exportStatus.textContent = LOCKED.has(entitlement.state) ? t("exportLocked") : "";
         return;
       }
       const state = await ask({ type: "dcp-export-state" });

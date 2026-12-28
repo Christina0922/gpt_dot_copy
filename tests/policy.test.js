@@ -9,7 +9,7 @@ const root = new URL("../extension/", import.meta.url);
 test("manifest is MV3 and limited to chatgpt.com", () => {
   const manifest = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, "0.3.3");
+  assert.equal(manifest.version, "0.4.0");
   assert.deepEqual(manifest.permissions, ["storage"]);
   assert.equal(manifest.optional_permissions, undefined);
   assert.equal(JSON.stringify(manifest).includes("clipboardRead"), false);
@@ -19,7 +19,7 @@ test("manifest is MV3 and limited to chatgpt.com", () => {
   assert.equal(manifest.content_scripts[0].type, undefined);
   assert.equal(JSON.stringify(manifest).includes("<all_urls>"), false);
   assert.equal(manifest.optional_host_permissions, undefined);
-  assert.equal(manifest.background, undefined);
+  assert.deepEqual(manifest.background, { service_worker: "background.js", type: "module" });
   assert.equal(manifest.web_accessible_resources, undefined);
   assert.equal(manifest.content_scripts.length, 1);
   assert.equal(manifest.content_scripts[0].all_frames, undefined);

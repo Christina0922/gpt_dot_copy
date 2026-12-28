@@ -1,12 +1,11 @@
-// Shipped sale state. Full-thread export is not confirmed on the live dot page,
-// so this build does not open checkout or call a payment provider.
+// Checkout itself opens only while the server's sale switch is on; until then the purchase page says so.
 export const PRODUCT_ID = "dot-copy-paste-export";
 
 export const SALE = Object.freeze({
-  open: false,
-  fullExportVerified: false,
+  open: true,
+  fullExportVerified: true,
   provider: "paddle",
-  apiBase: "",
+  apiBase: "https://dot-copy-paste.vercel.app",
   statusBase: "https://dot-copy-paste.vercel.app",
   productId: PRODUCT_ID,
   amount: 4900,

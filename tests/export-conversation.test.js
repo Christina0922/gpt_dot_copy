@@ -5,7 +5,6 @@ import { buildConversationExport, collectMessages, exportFilename,
   formatMessageTime, exportScope, sanitizeTitle } from "../extension/src/export-conversation.js";
 import { collectAll, mergeWindow } from "../extension/src/collect-conversation.js";
 import { liveAdapter } from "../extension/src/live-adapter.js";
-import { SALE } from "../extension/src/sale.js";
 import { startApp } from "../extension/src/bootstrap.js";
 import { loadDom } from "./helpers/dom.js";
 
@@ -115,8 +114,6 @@ test("a confirmed complete thread can be labeled as full, and the live dot adapt
   assert.equal(exportScope(live.extent, live.messages).scope, "loaded");
   assert.equal(live.extent.complete, false);
   assert.equal(live.title, "");
-  assert.equal(SALE.open, false);
-  assert.equal(SALE.fullExportVerified, false);
 });
 
 test("unsafe titles lose path characters and a non-dot page does not export", () => {
@@ -148,8 +145,8 @@ test("the shipped extension does not export from a local pro flag or a page mess
       throw new Error("should-not-save");
     }
   });
-  assert.deepEqual(result, { ok: false, code: "sale-closed" });
-  assert.deepEqual(seen, []);
+  assert.deepEqual(result, { ok: false, code: "not-purchased" });
+  assert.deepEqual(seen, [{ token: "" }]);
 });
 
 test("a server entitlement can export the conversation without sending the conversation", async () => {
@@ -196,7 +193,7 @@ test("a content-script export message cannot grant access by itself", async () =
     listeners[0]({ type: "dcp-export", format: "txt", entitlement: { entitled: true, pro: true } }, {}, resolve);
   });
   assert.equal(response.ok, false);
-  assert.equal(response.code, "sale-closed");
+  assert.equal(response.code, "unavailable");
 });
 
 test("times and file dates use the reader's own time zone", () => {

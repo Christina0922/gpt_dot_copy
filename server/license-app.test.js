@@ -138,6 +138,7 @@ test("provider lookup can grant, and a failed lookup does not change an existing
 test("a local pro flag and a closed sale never count as a purchase", async () => {
   const entitlement = await readEntitlement({
     storage: { async get() { return { pro: true, licenseSession: { pro: true, token: "a".repeat(64) } }; } },
+    sale: { ...SALE, open: false },
     request() {
       throw new Error("should-not-call");
     }

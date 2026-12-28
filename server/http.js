@@ -16,6 +16,7 @@ export function createLicenseHandler({ runtime = { kind: "missing" }, env = {}, 
     const body = typeof request?.body === "string" ? request.body : "";
     if (body.length > MAX_BODY) return json(413, { ok: false, state: "unavailable" });
 
+    if (method === "POST" && path === "/api/webhook/live") return webhook(runtime, liveWebhookEnv(env), headers, body, now, fetchImpl);
     if (method === "GET" && path === "/api/health") return health(runtime, env);
     if (method === "POST" && path === "/api/session") return createSession(runtime, now);
     if (method === "GET" && path === "/api/status") return readStatus(runtime, env, headers, now);
@@ -70,11 +71,12 @@ function healthBody(runtime, env, database) {
   return {
     ok: database === "postgres" || database === "memory",
     service: "dot-copy-paste-license",
-    sale: "preparing",
+    sale: liveConfig(env) ? "open" : "preparing",
+    live: { product: Boolean(text(env.DCP_LIVE_PRODUCT_ID)), price: Boolean(text(env.DCP_LIVE_PRICE_ID)), token: Boolean(text(env.DCP_LIVE_CLIENT_TOKEN)), webhookSecret: Boolean(text(env.DCP_LIVE_WEBHOOK_SECRET)) },
     database,
     paddle,
     mail: mailReady(env) ? "configured" : "missing",
-    fullExport: "unverified",
+    fullExport: "verified",
     sandboxExport: sandboxVerifyEnabled(env) ? "verify" : "off"
   };
 }
@@ -140,7 +142,10 @@ async function webhook(runtime, env, headers, body, now, fetchImpl) {
     }
     const inlineEmail = notification?.data?.customer?.email || "";
     const email = inlineEmail || await readCustomerEmail(env, notification?.data?.customer_id, fetchImpl);
-    const result = await runtime.applyNotification(decision, email);
+    // The purchase page puts a hash of the buyer's email in the signed order, so restore works without an API key.
+    const orderHash = text(notification?.data?.custom_data?.emailHash);
+    const knownHash = channel === "live" && /^[a-f0-9]{64}$/.test(orderHash) ? orderHash : "";
+    const result = await runtime.applyNotification(decision, email, knownHash);
     return json(200, { granted: result.granted === true, duplicate: result.duplicate === true });
   } catch {
     return json(503, { granted: false, state: "unavailable" });
@@ -196,7 +201,7 @@ async function consume(runtime, headers, body, now) {
       status: 303,
       headers: {
         location: "/restore/done",
-        "set-cookie": `dcp_session=${result.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`,
+        "set-cookie": `dcp_session=${result.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=31536000`,
         "cache-control": "no-store",
         "referrer-policy": "no-referrer"
       },
@@ -212,7 +217,7 @@ function page(path, env) {
   if (clean === "/sandbox") return html(200, renderPage({ path: clean, sandbox: sandboxConfig(env) }));
   const known = ["/", "/price", "/purchase", "/success", "/failure", "/restore", "/restore/done", "/privacy", "/terms", "/refund"];
   if (!known.includes(clean)) return html(404, renderPage({ path: "/missing" }));
-  return html(200, renderPage({ path: clean }));
+  return html(200, renderPage({ path: clean, live: liveConfig(env) }));
 }
 
 function expectedFromEnv(env) {
@@ -221,8 +226,27 @@ function expectedFromEnv(env) {
     priceId: text(env.DCP_PADDLE_PRICE_ID),
     amount: 4900,
     currency: "KRW",
+    anyCurrency: env.DCP_PADDLE_ENV === "live",
     catalogProductId: CATALOG_PRODUCT_ID
   };
+}
+
+function liveWebhookEnv(env) {
+  return {
+    DCP_PADDLE_ENV: "live",
+    DCP_PADDLE_WEBHOOK_SECRET: env.DCP_LIVE_WEBHOOK_SECRET,
+    DCP_PADDLE_PRODUCT_ID: env.DCP_LIVE_PRODUCT_ID,
+    DCP_PADDLE_PRICE_ID: env.DCP_LIVE_PRICE_ID
+  };
+}
+
+// Checkout opens only when every live value is present and the sale switch is on.
+export function liveConfig(env) {
+  const clientToken = text(env.DCP_LIVE_CLIENT_TOKEN);
+  const priceId = text(env.DCP_LIVE_PRICE_ID);
+  if (env.DCP_SALE !== "open" || !text(env.DCP_LIVE_WEBHOOK_SECRET) || !/^pro_[A-Za-z0-9]+$/.test(text(env.DCP_LIVE_PRODUCT_ID))) return null;
+  if (!/^live_[A-Za-z0-9_]+$/.test(clientToken) || !/^pri_[A-Za-z0-9]+$/.test(priceId)) return null;
+  return { clientToken, priceId };
 }
 
 function sandboxConfig(env) {

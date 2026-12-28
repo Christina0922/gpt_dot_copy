@@ -170,6 +170,7 @@ export function startApp({
       format: message.format,
       language: resolveLanguage(settings.language, uiLanguage()),
       storage: chrome.storage?.local,
+      request: ({ token }) => chrome.runtime.sendMessage({ type: "dcp-status", token }),
       saveFile: (file) => saveTextFile(doc, file),
       onProgress: (count) => {
         exporting.count = count;

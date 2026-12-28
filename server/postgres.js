@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { createMemoryStore, SESSION_TTL_MS } from "./accounts.js";
+import { createMemoryStore, PURCHASE_RENEW_MS, PURCHASE_TTL_MS, SESSION_TTL_MS } from "./accounts.js";
 import { LOGIN_LINK_TTL_MS, RESTORE_EMAIL_LIMIT, RESTORE_IP_LIMIT, RESTORE_WINDOW_MS, emailHash } from "./login.js";
 import { applyDecision, purchaseStatus } from "./purchase.js";
 
@@ -135,17 +135,18 @@ export function createPostgresStore(databaseUrl) {
       if (!row.status) {
         return { status: 200, body: { entitled: false, state: "not-purchased", source: "server", productId: PRODUCT_ID } };
       }
-      return {
-        status: 200,
-        body: purchaseStatus({
+      const body = purchaseStatus({
           productId: row.product_id,
           amount: Number(row.amount),
           currency: row.currency,
           status: row.status,
           refundedAmount: Number(row.refunded_amount || 0),
           environment: row.environment
-        })
-      };
+        });
+      if (body.entitled && expiresAt - now < PURCHASE_RENEW_MS) {
+        await sql`UPDATE dcp_accounts SET expires_at = ${new Date(now + PURCHASE_TTL_MS).toISOString()} WHERE token_hash = ${sha256(token)}`;
+      }
+      return { status: 200, body };
     },
     async revokeSession(token) {
       await ensureSchema();
@@ -162,7 +163,7 @@ export function createPostgresStore(databaseUrl) {
       if (!emailKey && !ipKey) return bumpRestore(sql, "anon", now, RESTORE_IP_LIMIT);
       return emailOk && ipOk;
     },
-    async applyNotification(decision, email) {
+    async applyNotification(decision, email, knownHash = "") {
       await ensureSchema();
       if (!decision?.eventId) return { granted: false, duplicate: false, changed: false };
       const inserted = await sql`
@@ -172,6 +173,15 @@ export function createPostgresStore(databaseUrl) {
         RETURNING event_id
       `;
       if (!inserted.length) return { granted: false, duplicate: true, changed: false };
+      try {
+        return await this.applyNew(decision, email, knownHash);
+      } catch (error) {
+        // Without this the provider's retry would look like a duplicate and a paid order would stay locked.
+        await sql`DELETE FROM dcp_events WHERE event_id = ${decision.eventId}`;
+        throw error;
+      }
+    },
+    async applyNew(decision, email, knownHash) {
       if (decision.action !== "grant" && decision.action !== "adjustment") {
         return { granted: false, duplicate: false, changed: false };
       }
@@ -230,8 +240,9 @@ export function createPostgresStore(databaseUrl) {
             status = EXCLUDED.status,
             refunded_amount = EXCLUDED.refunded_amount
         `;
-        const hash = emailHash(email);
+        const hash = knownHash || emailHash(email);
         if (hash) {
+          await sql`DELETE FROM dcp_emails WHERE email_hash = ${hash} AND account_id <> ${purchase.accountId}`;
           await sql`
             INSERT INTO dcp_emails (account_id, email_hash)
             VALUES (${purchase.accountId}, ${hash})

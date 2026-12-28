@@ -33,11 +33,16 @@ export function interpretNotification(notification, expected) {
   if (eventType === "transaction.completed" && status === "completed" && !subscription) {
     const priceOk = Boolean(expected?.priceId) && priceId === expected.priceId;
     const productOk = productId === expected?.productId;
-    const moneyOk = amount === expected?.amount && currency === expected?.currency;
+    // Paddle charges buyers abroad in their own currency, so a live grant rests on the signed price id, not the total.
+    const moneyOk = expected?.anyCurrency === true || (amount === expected?.amount && currency === expected?.currency);
     const accountOk = /^[a-f0-9]{32}$/.test(accountId);
     const quantityOk = quantity === 1;
     if (priceOk && productOk && moneyOk && accountOk && quantityOk) {
       decision.action = "grant";
+      if (expected.anyCurrency === true) {
+        decision.amount = expected.amount;
+        decision.currency = expected.currency;
+      }
       if (typeof expected.catalogProductId === "string" && expected.catalogProductId) {
         decision.catalogProductId = expected.catalogProductId;
       }
@@ -141,6 +146,10 @@ function classifyRefund(data, expected, currency) {
   const accepted = [expected?.productId, expected?.catalogProductId].filter(Boolean);
   const productOk = productIds.length === 0 || productIds.every((id) => accepted.includes(id));
   const productId = productIds[0] || expected?.catalogProductId || expected?.productId || "";
+  if (productOk && expected?.anyCurrency === true && currency && currency !== expected.currency) {
+    const everything = data.type === "full" || (items.length > 0 && items.every((item) => item?.type === "full"));
+    return { kind: everything ? "full" : "partial", amount: 0, productOk: true, productId };
+  }
   if (!productOk || (currency && currency !== expected?.currency)) {
     return { kind: "none", amount: 0, productOk: false, productId };
   }

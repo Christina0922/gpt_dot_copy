@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createLicenseHandler } from "./http.js";
-import { LOGIN_LINK_TTL_MS } from "./login.js";
+import { emailHash, LOGIN_LINK_TTL_MS } from "./login.js";
 import { loginMailContent, mailConfig } from "./mail.js";
 import { createMemoryRuntime, runtimeFromEnv } from "./runtime.js";
 import { signBody } from "./signature.js";
@@ -585,4 +585,69 @@ test("the public pages carry what a Paddle domain review looks for, in both lang
     for (const href of ["/price", "/terms", "/refund", "/privacy"]) assert.ok(page.includes(`href="${href}"`), `${path} ${href}`);
     assert.match(page, /connect\.geniusbrain@gmail\.com/);
   }
+});
+
+const liveSecret = "test-only-live-secret";
+const liveEnv = {
+  ...env,
+  DCP_SALE: "open",
+  DCP_LIVE_PRODUCT_ID: "pro_live1",
+  DCP_LIVE_PRICE_ID: "pri_live1",
+  DCP_LIVE_CLIENT_TOKEN: "live_token1",
+  DCP_LIVE_WEBHOOK_SECRET: liveSecret
+};
+
+async function postLive(handle, body, key = liveSecret) {
+  const raw = JSON.stringify(body);
+  return handle({ method: "POST", path: "/api/webhook/live", headers: { "paddle-signature": signBody(raw, key, now) }, body: raw });
+}
+
+function liveOrder(accountId, overrides = {}) {
+  return payload(accountId, {
+    ...overrides,
+    data: {
+      customer: undefined,
+      custom_data: { accountId, emailHash: overrides.emailHash || emailHash("Buyer@Example.com") },
+      items: [{ quantity: 1, price: { id: overrides.priceId || "pri_live1", product_id: "pro_live1" } }]
+    }
+  });
+}
+
+test("a live order in the buyer's own currency opens Pro, survives past 30 days, and can be restored by email", async () => {
+  const sent = [];
+  let clock = now;
+  const runtime = createMemoryRuntime();
+  const handle = createLicenseHandler({ runtime, env: liveEnv, now: () => clock, mailer: async (mail) => { sent.push(mail); return { sent: true }; } });
+  const session = (await handle({ method: "POST", path: "/api/session" })).body;
+  const status = async () => (await handle({ method: "GET", path: "/api/status", headers: { authorization: `Bearer ${session.token}` } })).body;
+  assert.equal((await postLive(handle, liveOrder(session.accountId), secret)).status, 401);
+  assert.equal((await postLive(handle, liveOrder(session.accountId, { eventId: "evt_other", priceId: "pri_other" }))).body.granted, false);
+  assert.equal((await postLive(handle, liveOrder(session.accountId, { eventId: "evt_live", amount: 352, currency: "USD" }))).body.granted, true);
+  const body = await status();
+  assert.deepEqual([body.entitled, body.state, body.amount, body.currency], [true, "entitled", 4900, "KRW"]);
+  const day = 24 * 60 * 60 * 1000;
+  clock += 29 * day;
+  assert.equal((await status()).entitled, true);
+  clock += 300 * day;
+  assert.equal((await status()).entitled, true);
+  clock = now;
+  const restored = await handle({ method: "POST", path: "/api/restore", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "buyer@example.com" }) });
+  assert.equal(restored.body.sent, true);
+  assert.equal(sent.length, 1);
+  const refund = (type, id, status = "approved") => ({ event_id: id, event_type: "adjustment.updated", occurred_at: "2026-12-29T00:00:00Z", data: { id: "adj_1", action: "refund", type, status, transaction_id: "txn_1", currency_code: "USD", totals: { total: "352" } } });
+  await postLive(handle, refund("full", "evt_pending", "pending_approval"));
+  assert.equal((await status()).entitled, true);
+  await postLive(handle, refund("full", "evt_refund"));
+  assert.equal((await status()).state, "refunded");
+});
+
+test("checkout stays closed until every live value and the sale switch are set", async () => {
+  const purchase = async (values) => (await createLicenseHandler({ runtime: createMemoryRuntime(), env: values, now: () => now })({ method: "GET", path: "/purchase" })).body;
+  for (const missing of ["DCP_SALE", "DCP_LIVE_PRODUCT_ID", "DCP_LIVE_PRICE_ID", "DCP_LIVE_CLIENT_TOKEN", "DCP_LIVE_WEBHOOK_SECRET"]) {
+    const page = await purchase({ ...liveEnv, [missing]: "" });
+    assert.equal(page.includes("Paddle.Checkout.open"), false, missing);
+  }
+  const open = await purchase(liveEnv);
+  assert.equal(open.includes("Paddle.Checkout.open"), true);
+  assert.equal(open.includes(liveSecret), false);
 });

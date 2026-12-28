@@ -20,11 +20,19 @@ async function askPage(message) {
   }
 }
 
+async function createSession() {
+  const response = await fetch(`${SALE.statusBase}/api/session`, { method: "POST" });
+  const body = await response.json();
+  return response.ok ? body : null;
+}
+
 const popup = wirePopup(document, {
   chrome,
   version: chrome.runtime.getManifest().version,
   askPage,
-  licenseRequest
+  licenseRequest,
+  createSession,
+  openTab: (url) => chrome.tabs.create({ url })
 });
 
 popup.init().catch((error) => {

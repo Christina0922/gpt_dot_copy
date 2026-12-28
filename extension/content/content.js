@@ -73,7 +73,6 @@ const MESSAGES = {
     unofficial: "Independently developed extension. Not an official OpenAI product.",
     versionLabel: "Version",
     domUnverified: "Copy buttons appear only on a ChatGPT dot conversation page.",
-    trademark: "The public product name and trademark review are not finished. Dot Copy Paste is the working name.",
     exportHeading: "Export conversation",
     exportFormat: "Format",
     exportTxt: "TXT",
@@ -85,15 +84,18 @@ const MESSAGES = {
     exportImages: "{images} messages have pictures or files. Only their text is saved.",
     exportFailed: "Could not save the conversation. Press F5 on the dot page and try again.",
     exportRunning: "An export is already running.",
-    exportLocked: "This is a paid feature. It is not on sale yet, so it cannot be used now.",
+    exportLocked: "This is a Pro feature. Buy Pro once below and use it right away.",
     proPrice: "Buy Pro — one-time KRW 4,900. There is no monthly subscription and no automatic renewal. Later features are not included.",
     salePreparing: "Sale in preparation",
-    buyPro: "Buy Pro — one-time KRW 4,900",
+    buyPro: "Buy Pro for KRW 4,900",
+    proOwned: "Pro is active",
+    proBadge: "Pro",
+    buyFailed: "The purchase page could not open. Check your connection and try again.",
     restorePurchase: "Restore purchase",
     checkPurchase: "Check purchase status",
     purchaseRecorded: "A one-time purchase is recorded for this account. Export stays off until the sale opens.",
-    purchaseActive: "Conversation export is confirmed for this account.",
-    purchaseNone: "No purchase was confirmed for this account.",
+    purchaseActive: "Pro is active. You can export conversations.",
+    purchaseNone: "No purchase was found in this browser. If you bought Pro on another computer, use Restore purchase.",
     purchaseRefunded: "A refund or payment cancellation removed export access.",
     purchaseUnavailable: "The purchase status could not be checked. The purchase was not cancelled.",
     purchaseSeller: "The seller is the extension developer, not Google. Copying stays free.",
@@ -137,7 +139,6 @@ const MESSAGES = {
     unofficial: "독립적으로 개발된 확장프로그램입니다. OpenAI의 공식 제품이 아닙니다.",
     versionLabel: "버전",
     domUnverified: "복사 버튼은 ChatGPT 닷 대화 화면에만 나타납니다.",
-    trademark: "공개 제품명과 상표 검토는 끝나지 않았습니다. Dot Copy Paste는 작업명입니다.",
     exportHeading: "대화 내보내기",
     exportFormat: "형식",
     exportTxt: "TXT",
@@ -149,15 +150,18 @@ const MESSAGES = {
     exportImages: "사진이나 파일이 있는 메시지가 {images}개 있습니다. 글자만 저장됩니다.",
     exportFailed: "대화를 저장하지 못했습니다. 닷 화면에서 F5를 누른 뒤 다시 해 주세요.",
     exportRunning: "이미 저장하는 중입니다.",
-    exportLocked: "유료 기능입니다. 아직 판매 전이라 지금은 쓸 수 없습니다.",
+    exportLocked: "Pro 기능입니다. 아래에서 한 번 구매하면 바로 쓸 수 있습니다.",
     proPrice: "Pro 구매 — 일회성 4,900원. 월 구독과 자동 갱신은 없습니다. 이후에 나올 기능까지 포함하지는 않습니다.",
     salePreparing: "판매 준비 중",
-    buyPro: "Pro 구매 — 일회성 4,900원",
+    buyPro: "Pro 구매 4,900원",
+    proOwned: "Pro 사용 중",
+    proBadge: "Pro",
+    buyFailed: "구매 화면을 열지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.",
     restorePurchase: "구매 복원",
     checkPurchase: "구매 상태 확인",
     purchaseRecorded: "이 계정에 일회성 구매 기록이 있습니다. 판매를 시작하기 전에는 내보내기가 열리지 않습니다.",
-    purchaseActive: "이 계정의 대화 내보내기가 확인되었습니다.",
-    purchaseNone: "이 계정에서 확인된 구매가 없습니다.",
+    purchaseActive: "Pro를 쓰고 계십니다. 대화를 내보낼 수 있습니다.",
+    purchaseNone: "이 브라우저에서 확인된 구매가 없습니다. 다른 컴퓨터에서 구매하셨다면 구매 복원을 눌러 주세요.",
     purchaseRefunded: "환불 또는 결제 취소로 내보내기 권한이 없습니다.",
     purchaseUnavailable: "구매 상태를 확인하지 못했습니다. 구매가 취소된 것은 아닙니다.",
     purchaseSeller: "판매자는 Google이 아니라 이 확장프로그램의 개발자입니다. 복사는 무료입니다.",
@@ -1135,15 +1139,14 @@ return { detectDotScreen, findSendButton, liveAdapter };
 })();
 
 const { PRODUCT_ID, SALE, purchasePresentation } = (() => {
-// Shipped sale state. Full-thread export is not confirmed on the live dot page,
-// so this build does not open checkout or call a payment provider.
+// Checkout itself opens only while the server's sale switch is on; until then the purchase page says so.
 const PRODUCT_ID = "dot-copy-paste-export";
 
 const SALE = Object.freeze({
-  open: false,
-  fullExportVerified: false,
+  open: true,
+  fullExportVerified: true,
   provider: "paddle",
-  apiBase: "",
+  apiBase: "https://dot-copy-paste.vercel.app",
   statusBase: "https://dot-copy-paste.vercel.app",
   productId: PRODUCT_ID,
   amount: 4900,
@@ -2358,6 +2361,7 @@ function startApp({
       format: message.format,
       language: resolveLanguage(settings.language, uiLanguage()),
       storage: chrome.storage?.local,
+      request: ({ token }) => chrome.runtime.sendMessage({ type: "dcp-status", token }),
       saveFile: (file) => saveTextFile(doc, file),
       onProgress: (count) => {
         exporting.count = count;
@@ -2397,7 +2401,7 @@ startApp({
   chrome,
   window,
   document,
-  build: "86a94ae47773"
+  build: "536b0d99f575"
 }).catch((error) => {
   const name = error && typeof error.name === "string" ? error.name : "Error";
   console.error("[Dot Copy Paste]", name);
