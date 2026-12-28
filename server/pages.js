@@ -106,12 +106,12 @@ function pricePage(live) {
   return documentPage("Dot Copy Paste 가격 · Pricing", both(`
     <h1>가격</h1>
     <div class="plans"><div><h2>무료</h2><p class="amount">0원</p><ul><li>메시지를 텍스트로 복사</li><li>메시지를 마크다운으로 복사</li><li>한국어와 영어 지원</li></ul><p><a href="${STORE}">Chrome 웹 스토어에서 설치</a></p></div>
-    <div><h2>Pro</h2><p class="amount">4,900원</p><ul><li>무료 기능 전부</li><li>대화 전체 내보내기 (TXT, 마크다운)</li><li>메시지마다 작성자와 시간 표시</li></ul><p>한 번만 결제합니다. 월 구독과 자동 갱신은 없습니다.</p>${live ? `<p>확장 프로그램 창의 <strong>Pro 구매</strong> 버튼에서 결제합니다.</p>` : `<p><button type="button" disabled>판매 준비 중</button></p>`}</div></div>
+    <div><h2>Pro</h2><p class="amount">4,900원</p><ul><li>무료 기능 전부</li><li>대화 전체 내보내기 (TXT, 마크다운)</li><li>메시지마다 작성자와 시간 표시</li></ul><p>한 번만 결제합니다. 월 구독과 자동 갱신은 없습니다.</p>${live ? `<p><a class="button" href="/purchase">Pro 구매</a></p>` : `<p><button type="button" disabled>판매 준비 중</button></p>`}</div></div>
     <div class="text">${live ? "" : "<p>결제 창은 아직 열리지 않았습니다. 지금은 이 페이지에서 결제가 시작되지 않습니다.</p>"}
     <p>결제와 영수증은 공식 재판매사인 Paddle이 처리합니다. 결제가 확인되면 그 브라우저의 확장 프로그램에서 Pro가 바로 열립니다. 구매일부터 14일 안에는 이유와 상관없이 <a href="/refund">환불</a>받을 수 있습니다.</p></div>`, `
     <h1>Pricing</h1>
     <div class="plans"><div><h2>Free</h2><p class="amount">KRW 0</p><ul><li>Copy a message as plain text</li><li>Copy a message as Markdown</li><li>English and Korean</li></ul><p><a href="${STORE}">Install from the Chrome Web Store</a></p></div>
-    <div><h2>Pro</h2><p class="amount">KRW 4,900</p><ul><li>Everything in Free</li><li>Export a whole conversation (TXT or Markdown)</li><li>Author and time on every message</li></ul><p>Pay once. There is no subscription and no automatic renewal.</p>${live ? `<p>Buy with the <strong>Buy Pro</strong> button in the extension window.</p>` : `<p><button type="button" disabled>Sale in preparation</button></p>`}</div></div>
+    <div><h2>Pro</h2><p class="amount">KRW 4,900</p><ul><li>Everything in Free</li><li>Export a whole conversation (TXT or Markdown)</li><li>Author and time on every message</li></ul><p>Pay once. There is no subscription and no automatic renewal.</p>${live ? `<p><a class="button" href="/purchase">Buy Pro</a></p>` : `<p><button type="button" disabled>Sale in preparation</button></p>`}</div></div>
     <div class="text">${live ? "" : "<p>Checkout is not open yet, so this page does not start a payment now.</p>"}
     <p>Payment and receipts are handled by Paddle, our online reseller. Pro unlocks in that browser's extension as soon as the payment is confirmed. You can get a <a href="/refund">refund</a> for any reason within 14 days of purchase.</p></div>`));
 }
@@ -132,7 +132,7 @@ function purchasePage(live) {
       ${both(`<p class="note">결제하면 <a href="/terms">이용약관</a>과 <a href="/refund">환불 정책</a>에 동의하는 것으로 봅니다. 14일 안에는 이유와 상관없이 환불됩니다. 원화가 아닌 돈으로 결제하면 결제 창에 표시된 금액이 청구됩니다.</p>`, `<p class="note">By paying you agree to the <a href="/terms">Terms</a> and <a href="/refund">Refund Policy</a>. You can get a refund for any reason within 14 days. If you pay in another currency, you are charged the amount shown at checkout.</p>`)}
     </form>
     <div id="state" role="status">
-      <div data-state="install">${both(`<p>구매는 확장 프로그램에서 시작합니다. 크롬 오른쪽 위에서 <strong>Dot Copy Paste</strong>를 열고 <strong>Pro 구매</strong>를 눌러 주세요.</p><p><a class="button" href="${STORE}">확장 프로그램 설치하기</a></p>`, `<p>Start from the extension. Open <strong>Dot Copy Paste</strong> at the top right of Chrome and press <strong>Buy Pro</strong>.</p><p><a class="button" href="${STORE}">Install the extension</a></p>`)}</div>
+      <div data-state="install" hidden>${both(`<p>Pro는 컴퓨터의 크롬에서 <a href="${STORE}">Dot Copy Paste 확장 프로그램</a>과 함께 씁니다. 확장 프로그램을 설치한 이 브라우저에서 결제해 주세요. 결제하면 바로 Pro가 열립니다.</p>`, `<p>Pro works with the <a href="${STORE}">Dot Copy Paste extension</a> in Chrome on a computer. Pay in the browser where the extension is installed, and Pro opens there right away.</p>`)}</div>
       <div data-state="waiting" hidden>${both("<p><strong>결제를 확인하고 있습니다.</strong> 보통 1분 안에 끝납니다. 이 창을 그대로 두세요.</p>", "<p><strong>Confirming your payment.</strong> This usually takes less than a minute. Keep this page open.</p>")}</div>
       <div data-state="done" hidden>${both("<p><strong>Pro가 열렸습니다.</strong> 닷 대화 화면으로 돌아가 확장 프로그램에서 <strong>대화 내보내기</strong>를 누르세요.</p>", "<p><strong>Pro is ready.</strong> Go back to your dot conversation and press <strong>Export conversation</strong> in the extension.</p>")}</div>
       <div data-state="late" hidden>${both(`<p>결제는 접수됐지만 확인이 늦어지고 있습니다. 다시 결제하지 마시고, 잠시 뒤 확장 프로그램에서 <strong>구매 상태 확인</strong>을 눌러 주세요. 계속 안 되면 ${EMAIL} 으로 알려 주세요.</p>`, `<p>Your payment went through, but confirmation is taking longer than usual. Do not pay again. Press <strong>Check purchase status</strong> in the extension a little later. If it still does not work, write to ${EMAIL}.</p>`)}</div>
@@ -144,23 +144,23 @@ function purchasePage(live) {
       var found=/^#([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(location.hash);
       if(found){try{sessionStorage.setItem("dcp_buy",location.hash)}catch(e){}history.replaceState(null,"",location.pathname)}
       else{try{found=/^#([a-f0-9]{32})\.([a-f0-9]{64})$/.exec(sessionStorage.getItem("dcp_buy")||"")}catch(e){}}
-      function show(name){document.querySelectorAll("[data-state]").forEach(function(n){n.hidden=n.dataset.state!==name});form.hidden=name!=="form"}
-      function status(){return fetch("/api/status",{headers:{authorization:"Bearer "+found[2]},cache:"no-store"}).then(function(r){return r.json()})}
+      function show(name){document.querySelectorAll("[data-state]").forEach(function(n){n.hidden=n.dataset.state!==name});form.hidden=name!=="form"&&name!=="install"}
+      function status(){return fetch("/api/status",{headers:found?{authorization:"Bearer "+found[2]}:{},cache:"no-store"}).then(function(r){return r.json()})}
       function wait(left){status().catch(function(){return{}}).then(function(b){if(b.entitled===true){show("done");return}if(left<=0){show("late");return}setTimeout(function(){wait(left-1)},3000)})}
-      if(!found){show("install");return}
       if(typeof Paddle==="undefined"){show("problem");return}
       Paddle.Initialize({token:${JSON.stringify(live.clientToken)},eventCallback:function(event){
         if(!event)return;
         if(event.name==="checkout.completed"&&!paid){paid=true;show("waiting");wait(40)}
         if(event.name==="checkout.closed"){button.disabled=false;if(paid)return}
       }});
-      status().then(function(b){show(b.entitled===true?"done":b.state==="not-purchased"?"form":"problem")}).catch(function(){show("problem")});
+      status().then(function(b){show(b.entitled===true?"done":!found?"install":b.state==="not-purchased"?"form":"problem")}).catch(function(){show("problem")});
       form.addEventListener("submit",function(event){
         event.preventDefault();
         if(button.disabled||paid)return;
         button.disabled=true;
         var email=document.getElementById("buy-email").value.trim().toLowerCase();
-        crypto.subtle.digest("SHA-256",new TextEncoder().encode(email)).then(function(raw){
+        var ready=found?Promise.resolve():fetch("/api/session",{method:"POST",body:"web=1"}).then(function(r){return r.json()}).then(function(s){if(!s.accountId||!s.token)throw new Error("session");found=["",s.accountId,s.token];try{sessionStorage.setItem("dcp_buy","#"+s.accountId+"."+s.token)}catch(e){}});
+        ready.then(function(){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(email))}).then(function(raw){
           var hash=Array.from(new Uint8Array(raw)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
           Paddle.Checkout.open({items:[{priceId:${JSON.stringify(live.priceId)},quantity:1}],customer:{email:email},customData:{accountId:found[1],emailHash:hash},settings:{displayMode:"overlay",allowLogout:false,locale:document.documentElement.dataset.lang}});
         }).catch(function(){button.disabled=false;show("problem")});

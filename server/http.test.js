@@ -659,3 +659,16 @@ test("API paths with two parts are routed on Vercel, whose catch-all file takes 
     assert.ok(rewrites.some((rule) => rule.source === path && rule.destination === `/api/router?path=${path}`), path);
   }
 });
+
+test("a purchase on the website is found by the same browser's cookie, also after an unpaid extension session", async () => {
+  const handle = createLicenseHandler({ runtime: createMemoryRuntime(), env: liveEnv, now: () => now });
+  const web = await handle({ method: "POST", path: "/api/session", body: "web=1" });
+  const cookie = web.headers["set-cookie"].split(";")[0];
+  const unpaid = await handle({ method: "POST", path: "/api/session" });
+  assert.equal(unpaid.headers["set-cookie"], undefined);
+  await postLive(handle, liveOrder(web.body.accountId));
+  const read = async (headers) => (await handle({ method: "GET", path: "/api/status", headers })).body.entitled;
+  assert.equal(await read({ cookie }), true);
+  assert.equal(await read({ cookie, authorization: `Bearer ${unpaid.body.token}` }), true);
+  assert.equal(await read({ authorization: `Bearer ${unpaid.body.token}` }), false);
+});

@@ -18,7 +18,7 @@ export function createLicenseHandler({ runtime = { kind: "missing" }, env = {}, 
 
     if (method === "POST" && path === "/api/webhook/live") return webhook(runtime, liveWebhookEnv(env), headers, body, now, fetchImpl);
     if (method === "GET" && path === "/api/health") return health(runtime, env);
-    if (method === "POST" && path === "/api/session") return createSession(runtime, now);
+    if (method === "POST" && path === "/api/session") return createSession(runtime, now, body);
     if (method === "GET" && path === "/api/status") return readStatus(runtime, env, headers, now);
     if (method === "POST" && path === "/api/logout") return logout(runtime, headers);
     if (method === "POST" && path === "/api/webhook") return webhook(runtime, env, headers, body, now, fetchImpl);
@@ -81,11 +81,14 @@ function healthBody(runtime, env, database) {
   };
 }
 
-async function createSession(runtime, now) {
+async function createSession(runtime, now, body) {
   if (!ready(runtime)) return json(503, { ok: false, state: "unavailable" });
   try {
     const account = await runtime.createAccount(now());
-    return json(200, { accountId: account.accountId, token: account.token });
+    const reply = json(200, { accountId: account.accountId, token: account.token });
+    // Bought on the website instead of from the extension: the cookie lets this browser's extension find the purchase.
+    if (body === "web=1") reply.headers["set-cookie"] = sessionCookie(account.token);
+    return reply;
   } catch {
     return json(503, { ok: false, state: "unavailable" });
   }
@@ -93,10 +96,15 @@ async function createSession(runtime, now) {
 
 async function readStatus(runtime, env, headers, now) {
   if (!ready(runtime)) return json(503, { entitled: false, state: "unavailable", source: "server" });
-  const token = bearer(headers.authorization) || readCookie(headers.cookie, "dcp_session");
+  const cookie = readCookie(headers.cookie, "dcp_session");
+  const token = bearer(headers.authorization) || cookie;
   if (!token) return json(401, { entitled: false, state: "unauthorized", source: "server" });
   try {
-    const result = await runtime.readStatus(token, now());
+    let result = await runtime.readStatus(token, now());
+    if (result.body.entitled !== true && cookie && cookie !== token) {
+      const other = await runtime.readStatus(cookie, now());
+      if (other.body.entitled === true) result = other;
+    }
     return json(result.status, withSandboxVerify(result.body, env));
   } catch {
     return json(503, { entitled: false, state: "unavailable", source: "server" });
@@ -201,7 +209,7 @@ async function consume(runtime, headers, body, now) {
       status: 303,
       headers: {
         location: "/restore/done",
-        "set-cookie": `dcp_session=${result.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=31536000`,
+        "set-cookie": sessionCookie(result.token),
         "cache-control": "no-store",
         "referrer-policy": "no-referrer"
       },
@@ -319,6 +327,10 @@ function clientIp(headers) {
 function bearer(authorization) {
   const match = /^Bearer ([a-f0-9]{64})$/.exec(authorization || "");
   return match ? match[1] : "";
+}
+
+function sessionCookie(token) {
+  return `dcp_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=31536000`;
 }
 
 function readCookie(header, name) {
