@@ -239,7 +239,7 @@ function privacyPage() {
     <p>이메일 원문은 구매 기록에 저장하지 않습니다. 구매 복원을 요청하면 링크를 보내는 데에만 사용합니다. 카드 정보는 Paddle이 직접 받으며 저희는 보거나 저장하지 않습니다.</p>
     <h2>함께 처리하는 곳</h2><ul><li>Paddle: 결제, 세금, 영수증, 환불 (판매 책임자, Merchant of Record)</li><li>서버와 데이터베이스, 복원 메일 발송을 맡은 업체</li><li>법에 따라 요구받은 경우의 관계 기관</li></ul><p>이 업체들의 서버는 대한민국 밖에 있을 수 있습니다. 개인정보를 팔거나 광고에 쓰지 않습니다.</p>
     <h2>보관 기간</h2><p>구매하지 않은 브라우저의 기록은 30일 뒤, 구매한 브라우저의 로그인은 마지막으로 확인한 날부터 1년 뒤 만료됩니다. 구매 기록은 구매를 확인하고 복원해 드리는 동안 보관하며, 삭제를 요청하면 법에 따라 보관해야 하는 기록을 빼고 지웁니다.</p>
-    <h2>쿠키</h2><p>구매 복원 링크를 확인하면 로그인을 유지하는 필수 쿠키 하나를 최대 1년 동안 씁니다. 언어 선택은 이 브라우저에만 저장합니다.</p>
+    <h2>쿠키</h2><p>이 사이트에서 결제하거나 구매 복원 링크를 확인하면 로그인을 유지하는 필수 쿠키 하나를 최대 1년 동안 씁니다. 언어 선택은 이 브라우저에만 저장합니다.</p>
     <h2>안전 조치</h2><p>모든 통신은 암호화된 연결을 쓰고, 이메일과 토큰은 원문 대신 해시로 저장합니다.</p>
     <h2>요청할 수 있는 것</h2><p>자신의 개인정보를 열람, 정정, 삭제하거나 처리 중지를 요청할 수 있습니다. 해당하는 법에 따라 처리 제한, 이동, 이의 제기와 감독 기관 신고도 할 수 있습니다. ${EMAIL} 으로 요청하면 한 달 안에 답합니다.</p>`, `
     <h1>Privacy Policy</h1><p class="note">Effective ${UPDATED.en}</p>
@@ -249,7 +249,7 @@ function privacyPage() {
     <p>The email address itself is not kept in the purchase record. When you ask to restore a purchase, it is used only to send the link. Paddle collects card details directly; we never see or store them.</p>
     <h2>Who processes data with us</h2><ul><li>Paddle: payment, tax, receipts, and refunds, as Merchant of Record</li><li>Providers that run our server and database and deliver restore emails</li><li>Authorities, where the law requires it</li></ul><p>These providers may use servers outside your country. We do not sell personal data or use it for advertising.</p>
     <h2>How long we keep it</h2><p>The record of a browser without a purchase expires after 30 days. A purchased browser stays signed in for one year after its last check. Purchase records are kept while we need them to confirm and restore your purchase. If you ask us to delete them, we do so except for records the law requires us to keep.</p>
-    <h2>Cookies</h2><p>Confirming a restore link sets one necessary cookie that keeps you signed in for up to one year. Your language choice is stored only in this browser.</p>
+    <h2>Cookies</h2><p>Paying on this website or confirming a restore link sets one necessary cookie that keeps you signed in for up to one year. Your language choice is stored only in this browser.</p>
     <h2>Security</h2><p>Connections are encrypted, and emails and tokens are stored as hashes instead of plain text.</p>
     <h2>Your rights</h2><p>You can ask to access, correct, or delete your data, or to stop its processing. Depending on the law that applies to you, you can also ask for restriction or portability, object, withdraw consent, and complain to a supervisory authority. Write to ${EMAIL} and we will answer within one month.</p>`)}</div>`);
 }
