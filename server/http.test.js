@@ -90,7 +90,7 @@ test("memory runtime stays out of production configuration and a success page do
   assert.equal(runtime.store.purchases.size, 1);
   const price = await handle({ method: "GET", path: "/price" });
   assert.equal(price.body.includes("대화 전체 내보내기"), true);
-  assert.equal(price.body.includes("판매 기능으로 제공하지 않습니다"), true);
+  assert.equal(price.body.includes("판매 준비 중"), true);
   const purchase = await handle({ method: "GET", path: "/purchase" });
   assert.equal(purchase.body.includes("판매 준비 중"), true);
   assert.equal(purchase.body.includes("disabled"), true);
@@ -568,4 +568,21 @@ test("a sandbox notice without an inline email uses the Paddle customer email", 
     body: JSON.stringify({ email: "other@example.com" })
   });
   assert.equal(other.body.reason, "not-purchased");
+});
+
+test("the public pages carry what a Paddle domain review looks for, in both languages", async () => {
+  const { handle } = handler();
+  const read = async (path) => (await handle({ method: "GET", path })).body;
+  const terms = await read("/terms");
+  assert.match(terms, /Paddle\.com is the Merchant of Record for all our orders/);
+  assert.match(terms, /지니어스 브레인/);
+  const refund = await read("/refund");
+  assert.match(refund, /for any reason within 14 days/);
+  assert.match(refund, /paddle\.net/);
+  assert.match(await read("/privacy"), /data controller/);
+  for (const path of ["/", "/price", "/terms", "/refund", "/privacy"]) {
+    const page = await read(path);
+    for (const href of ["/price", "/terms", "/refund", "/privacy"]) assert.ok(page.includes(`href="${href}"`), `${path} ${href}`);
+    assert.match(page, /connect\.geniusbrain@gmail\.com/);
+  }
 });
