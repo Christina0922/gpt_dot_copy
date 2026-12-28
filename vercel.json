@@ -2,7 +2,21 @@
   "version": 2,
   "installCommand": "npm install --omit=dev",
   "rewrites": [
-    { "source": "/", "destination": "/api/router?path=/" },
-    { "source": "/((?!api/).*)", "destination": "/api/router?path=/$1" }
+    {
+      "source": "/api/webhook/live",
+      "destination": "/api/router?path=/api/webhook/live"
+    },
+    {
+      "source": "/api/restore/consume",
+      "destination": "/api/router?path=/api/restore/consume"
+    },
+    {
+      "source": "/",
+      "destination": "/api/router?path=/"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/api/router?path=/$1"
+    }
   ]
 }

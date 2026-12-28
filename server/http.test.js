@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createLicenseHandler } from "./http.js";
 import { emailHash, LOGIN_LINK_TTL_MS } from "./login.js";
@@ -650,4 +651,11 @@ test("checkout stays closed until every live value and the sale switch are set",
   const open = await purchase(liveEnv);
   assert.equal(open.includes("Paddle.Checkout.open"), true);
   assert.equal(open.includes(liveSecret), false);
+});
+
+test("API paths with two parts are routed on Vercel, whose catch-all file takes only one", () => {
+  const { rewrites } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  for (const path of ["/api/webhook/live", "/api/restore/consume"]) {
+    assert.ok(rewrites.some((rule) => rule.source === path && rule.destination === `/api/router?path=${path}`), path);
+  }
 });
