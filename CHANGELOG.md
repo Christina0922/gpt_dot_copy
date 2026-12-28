@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Copy and export keep a space that sits at the start of a nested element, so two words no longer run together.
+- Export marks a message that had a picture or file, and a message without text.
+
 ## 0.3.2
 
 - Export scrolls to the top by itself, merges every screen by message id, and shows progress and a count. It says so when it could not confirm the whole conversation.

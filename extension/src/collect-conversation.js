@@ -1,6 +1,6 @@
 import { extractMarkdown } from "./extract-markdown.js";
 import { extractPlainText } from "./extract-text.js";
-import { readConfirmedTime, readConversationTitle } from "./export-conversation.js";
+import { hasAttachment, readConfirmedTime, readConversationTitle } from "./export-conversation.js";
 
 // The page loads older messages while scrolling up and may unload newer ones, so windows are merged by message id.
 export function mergeWindow(order, ids) {
@@ -55,7 +55,7 @@ export async function collectAll(adapter, doc, { onProgress = () => {}, stopped 
         time: readConfirmedTime(node),
         text: body ? extractPlainText(body) : "",
         markdown: body ? extractMarkdown(body) : "",
-        attachmentOmitted: Boolean(node.querySelector("img, video, audio, a[download]"))
+        attachmentOmitted: hasAttachment(node)
       };
       const old = found.get(id);
       if (!old || item.text.length >= old.text.length) found.set(id, item);

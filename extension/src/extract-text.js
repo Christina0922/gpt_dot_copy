@@ -85,7 +85,8 @@ function collapse(value) {
 
 function appendInline(acc, piece) {
   if (!piece) return acc;
-  if (piece.startsWith(" ") && (acc === "" || /[ \n]$/.test(acc))) return acc + piece.slice(1);
+  // A leading space stays when nothing precedes it here: inside a nested element it separates two words.
+  if (piece.startsWith(" ") && /[ \n]$/.test(acc)) return acc + piece.slice(1);
   return acc + piece;
 }
 

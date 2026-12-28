@@ -221,3 +221,13 @@ test("a stopped export is never called the whole conversation", async () => {
   assert.equal(collected.report.reachedTop, false);
   assert.equal(collected.report.total, 1);
 });
+
+test("a picture and a message without text are marked where they were", () => {
+  const base = { author: "user", state: "complete", time: "", markdown: "", text: "" };
+  const { text } = buildConversationExport({
+    messages: [{ ...base, text: "이게 다야", attachmentOmitted: true }, { ...base, author: "dot" }],
+    title: "", exportedAt, language: "ko", format: "txt", scope: "full"
+  });
+  assert.match(text, /1\. 사용자\n\n\[사진 또는 파일\]\n이게 다야\n/);
+  assert.match(text, /2\. 닷\n\n\[글자가 없는 메시지\]\n/);
+});

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { extractPlainText } from "../extension/src/extract-text.js";
+import { extractMarkdown } from "../extension/src/extract-markdown.js";
 import { loadDom } from "./helpers/dom.js";
 
 test("extracts paragraphs, lists, and code without controls or hidden text", () => {
@@ -64,4 +65,11 @@ test("indents nested lists, keeps list paragraphs on the marker line, and separa
 test("keeps the space between neighboring inline elements", () => {
   const { window } = loadDom(`<div id="body"><p><strong>굵게</strong> <em>기울임</em></p></div>`);
   assert.equal(extractPlainText(window.document.getElementById("body")), "굵게 기울임");
+});
+
+test("a space at the start of a nested element still separates two words", () => {
+  const { window } = loadDom("<div id='x'><p><strong>켜져 있는지</strong><span> 확인해</span><span> </span>주세요</p></div>");
+  const root = window.document.getElementById("x");
+  assert.equal(extractPlainText(root), "켜져 있는지 확인해 주세요");
+  assert.equal(extractMarkdown(root), "**켜져 있는지** 확인해 주세요");
 });

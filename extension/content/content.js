@@ -293,7 +293,8 @@ function collapse(value) {
 
 function appendInline(acc, piece) {
   if (!piece) return acc;
-  if (piece.startsWith(" ") && (acc === "" || /[ \n]$/.test(acc))) return acc + piece.slice(1);
+  // A leading space stays when nothing precedes it here: inside a nested element it separates two words.
+  if (piece.startsWith(" ") && /[ \n]$/.test(acc)) return acc + piece.slice(1);
   return acc + piece;
 }
 
@@ -1246,7 +1247,7 @@ async function readStorage(storage) {
 return { readEntitlement, entitlementFromServer, readPurchaseStatus, mayExport, statusMessageKey };
 })();
 
-const { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport } = (() => {
+const { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport, hasAttachment } = (() => {
 
 
 const COPY = {
@@ -1260,6 +1261,8 @@ const COPY = {
     noTitle: "확인된 제목 없음",
     date: "내보낸 날짜",
     attachment: "첨부파일 원본은 포함하지 않습니다.",
+    attached: "[사진 또는 파일]",
+    empty: "[글자가 없는 메시지]",
     user: "사용자",
     dot: "닷",
     unknown: "작성자 미확인",
@@ -1277,6 +1280,8 @@ const COPY = {
     noTitle: "No confirmed title",
     date: "Exported date",
     attachment: "Original attachments are not included.",
+    attached: "[Picture or file]",
+    empty: "[Message without text]",
     user: "User",
     dot: "Dot",
     unknown: "Author not confirmed",
@@ -1388,7 +1393,10 @@ function buildConversationExport({ messages, title, exportedAt, language, format
     else if (message.state !== "complete") lines.push(copy.unknownState);
     if (message.time) lines.push(`${copy.time}: ${formatMessageTime(message.time, language)}`);
     lines.push("");
-    lines.push(format === "markdown" ? message.markdown : message.text);
+    const content = format === "markdown" ? message.markdown : message.text;
+    if (message.attachmentOmitted) lines.push(copy.attached);
+    if (content.trim()) lines.push(content);
+    else if (!message.attachmentOmitted) lines.push(copy.empty);
     lines.push("");
   });
   return {
@@ -1398,12 +1406,14 @@ function buildConversationExport({ messages, title, exportedAt, language, format
   };
 }
 
+// Pictures inside links are site icons next to a source, not something the person or the dot attached.
 function hasAttachment(node) {
-  if (!node || typeof node.querySelector !== "function") return false;
-  return Boolean(node.querySelector("img, video, audio, a[download]"));
+  if (!node || typeof node.querySelectorAll !== "function") return false;
+  if (node.querySelector("[data-attachment-id], video, audio, a[download]")) return true;
+  return [...node.querySelectorAll("img")].some((image) => !image.closest("a"));
 }
 
-return { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport };
+return { readConfirmedTime, readConversationTitle, sanitizeTitle, formatExportDate, formatMessageTime, exportFilename, exportScope, collectMessages, buildConversationExport, hasAttachment };
 })();
 
 const { mergeWindow, findScroller, collectAll } = (() => {
@@ -1463,7 +1473,7 @@ async function collectAll(adapter, doc, { onProgress = () => {}, stopped = () =>
         time: readConfirmedTime(node),
         text: body ? extractPlainText(body) : "",
         markdown: body ? extractMarkdown(body) : "",
-        attachmentOmitted: Boolean(node.querySelector("img, video, audio, a[download]"))
+        attachmentOmitted: hasAttachment(node)
       };
       const old = found.get(id);
       if (!old || item.text.length >= old.text.length) found.set(id, item);
@@ -2387,7 +2397,7 @@ startApp({
   chrome,
   window,
   document,
-  build: "d3637ba43387"
+  build: "86a94ae47773"
 }).catch((error) => {
   const name = error && typeof error.name === "string" ? error.name : "Error";
   console.error("[Dot Copy Paste]", name);

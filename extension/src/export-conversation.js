@@ -12,6 +12,8 @@ const COPY = {
     noTitle: "확인된 제목 없음",
     date: "내보낸 날짜",
     attachment: "첨부파일 원본은 포함하지 않습니다.",
+    attached: "[사진 또는 파일]",
+    empty: "[글자가 없는 메시지]",
     user: "사용자",
     dot: "닷",
     unknown: "작성자 미확인",
@@ -29,6 +31,8 @@ const COPY = {
     noTitle: "No confirmed title",
     date: "Exported date",
     attachment: "Original attachments are not included.",
+    attached: "[Picture or file]",
+    empty: "[Message without text]",
     user: "User",
     dot: "Dot",
     unknown: "Author not confirmed",
@@ -140,7 +144,10 @@ export function buildConversationExport({ messages, title, exportedAt, language,
     else if (message.state !== "complete") lines.push(copy.unknownState);
     if (message.time) lines.push(`${copy.time}: ${formatMessageTime(message.time, language)}`);
     lines.push("");
-    lines.push(format === "markdown" ? message.markdown : message.text);
+    const content = format === "markdown" ? message.markdown : message.text;
+    if (message.attachmentOmitted) lines.push(copy.attached);
+    if (content.trim()) lines.push(content);
+    else if (!message.attachmentOmitted) lines.push(copy.empty);
     lines.push("");
   });
   return {
@@ -150,7 +157,9 @@ export function buildConversationExport({ messages, title, exportedAt, language,
   };
 }
 
-function hasAttachment(node) {
-  if (!node || typeof node.querySelector !== "function") return false;
-  return Boolean(node.querySelector("img, video, audio, a[download]"));
+// Pictures inside links are site icons next to a source, not something the person or the dot attached.
+export function hasAttachment(node) {
+  if (!node || typeof node.querySelectorAll !== "function") return false;
+  if (node.querySelector("[data-attachment-id], video, audio, a[download]")) return true;
+  return [...node.querySelectorAll("img")].some((image) => !image.closest("a"));
 }
